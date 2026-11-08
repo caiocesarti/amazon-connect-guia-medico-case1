@@ -8,15 +8,20 @@ Função AWS Lambda em **Python 3.12** responsável pelo cumprimento (*fulfillme
 
 ```text
 lambda/guia-medico-fulfillment/
-├── handler.py              # Ponto de entrada (lambda_handler), leitura S3 com cache e roteamento de intents
-├── busca.py                # Funções puras de normalização, sinônimos e filtro de especialistas (máx. 3)
-├── agendamento.py          # Validação de disponibilidade e geração de protocolo mock (GM-AAAAMMDD-XXXX)
-├── respostas.py            # Construtor de respostas Lex V2 e adaptação de texto Chat vs. Voz (Idoso)
-├── iam-policy.example.json # Política IAM de menor privilégio (sem '*' em Resource)
+├── handler.py                   # Ponto de entrada (lambda_handler), leitura S3 com cache e roteamento de intents
+├── busca.py                     # Funções puras de normalização, sinônimos e filtro de especialistas (máx. 3)
+├── interpretacao.py             # Parser tolerante para fala de beneficiário idoso e linguagem natural
+├── agendamento.py               # Validação de disponibilidade e geração de protocolo mock (GM-AAAAMMDD-XXXX)
+├── respostas.py                 # Construtor de respostas Lex V2 e adaptação de texto Chat vs. Voz (Idoso)
+├── guardrails.py                # Segurança clínica: SAMU 192, automedicação, anti-injeção e anti-alucinação
+├── guia-medico-fulfillment.zip  # Pacote pré-empacotado para deploy direto (.zip) no console da AWS Lambda
+├── iam-policy.example.json      # Política IAM de menor privilégio (sem '*' em Resource)
 ├── tests/
-│   ├── test_busca.py       # Testes unitários e de handler para busca, voz e fallback
-│   ├── test_agendamento.py # Testes unitários e de handler para agendamento e protocolo
-│   └── eventos/            # Payloads JSON de exemplo do Amazon Lex V2
+│   ├── test_busca.py            # Testes unitários de busca, voz e fallback
+│   ├── test_agendamento.py      # Testes unitários de agendamento e protocolo
+│   ├── test_fluxo_conversa.py   # Testes de conversa multi-turno (Chat e Voz Beneficiário Idoso)
+│   ├── test_guardrails.py       # Suíte de segurança clínica e guardrails (32 testes)
+│   └── eventos/                 # Payloads JSON de exemplo do Amazon Lex V2
 └── README.md
 ```
 
@@ -38,7 +43,7 @@ Configure na função Lambda (nunca fixe valores reais de bucket no código):
 
 ## 3. Como Executar os Testes Localmente
 
-Na raiz do repositório:
+Na raiz do repositório, execute a suíte com **77 testes automatizados**:
 
 ```bash
 # Com pytest:
@@ -79,11 +84,9 @@ aws lambda add-permission \
    - **Runtime:** `Python 3.12`
    - **Architecture:** `x86_64` (ou `arm64`)
 3. **Subir os Arquivos de Código:**
-   - No editor de código da Lambda (ou via `.zip`), inclua na raiz da função os 4 arquivos:
-     - `handler.py`
-     - `busca.py`
-     - `agendamento.py`
-     - `respostas.py`
+   - No editor de código da Lambda, clique em **Upload from** -> **.zip file** e envie o pacote pré-empacotado:
+     - `guia-medico-fulfillment.zip`
+   - *(Ou suba individualmente os 6 arquivos Python: `handler.py`, `busca.py`, `agendamento.py`, `interpretacao.py`, `respostas.py` e `guardrails.py`)*.
    - Em **Runtime settings**, verifique se o **Handler** está configurado como:
      ```text
      handler.lambda_handler

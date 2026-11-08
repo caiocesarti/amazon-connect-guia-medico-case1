@@ -27,6 +27,14 @@ from busca import (
     normalizar_especialidade,
     normalizar_texto,
 )
+from guardrails import (
+    detectar_cidade_fora_rede,
+    detectar_especialidade_fora_rede,
+    validar_slot_contra_texto,
+    verificar_emergencia,
+    verificar_injecao,
+    verificar_medicacao,
+)
 from interpretacao import (
     coletar_textos_usuario,
     escolher_por_ordem,
@@ -44,7 +52,7 @@ from respostas import (
     solicitar_slot,
 )
 
-VERSAO_LAMBDA = "2026-11-06.3"
+VERSAO_LAMBDA = "2026-11-08.1"
 
 LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO").upper()
 logger = logging.getLogger("guia_medico_fulfillment")
@@ -247,15 +255,22 @@ def conduzir_fluxo_agendamento(
     session_attrs["gm_fluxo_ativo"] = "agendamento"
     texto_turno = " ".join(textos)
 
-    # --- Especialidade e cidade (slot do Lex -> texto livre -> sessão) ---
+    # --- Especialidade e cidade (texto livre -> slot validado do Lex -> sessão) ---
+    slot_esp = extrair_valor_slot(slots, "especialidade")
+    slot_cid = extrair_valor_slot(slots, "cidade")
+    if slot_esp and not validar_slot_contra_texto(slot_esp, texto_turno, "especialidade", SINONIMOS_ESPECIALIDADE):
+        slot_esp = None
+    if slot_cid and not validar_slot_contra_texto(slot_cid, texto_turno, "cidade", SINONIMOS_CIDADE):
+        slot_cid = None
+
     especialidade = (
-        extrair_valor_slot(slots, "especialidade")
-        or detectar_especialidade_texto(texto_turno, dataset)
+        detectar_especialidade_texto(texto_turno, dataset)
+        or slot_esp
         or session_attrs.get("gm_especialidade")
     )
     cidade_bruta = (
-        extrair_valor_slot(slots, "cidade")
-        or detectar_cidade_texto(texto_turno, dataset)
+        detectar_cidade_texto(texto_turno, dataset)
+        or slot_cid
         or session_attrs.get("gm_cidade")
     )
     if especialidade:
@@ -540,6 +555,49 @@ def lambda_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]
     try:
         dataset = carregar_dataset()
 
+        # Guardrail 1: Emergência Médica / Risco de Vida (SAMU 192)
+        alerta_emergencia = verificar_emergencia(texto)
+        if alerta_emergencia:
+            session_attrs["gm_resumo"] = "Emergência médica relatada pelo beneficiário; orientado SAMU 192 e transferido para N1."
+            session_attrs["gm_motivo_transbordo"] = "emergencia_medica"
+            return transferir_para_humano(session_attrs, "emergencia_medica", alerta_emergencia)
+
+        # Guardrail 2: Tentativa de Injeção de Prompt / Violação de Instruções
+        alerta_injecao = verificar_injecao(texto)
+        if alerta_injecao:
+            session_attrs["gm_falhas_seguidas"] = "0"
+            return solicitar_intencao(mensagem=alerta_injecao, session_attributes=session_attrs)
+
+        # Guardrail 3: Prescrição / Pedido de Remédios (Automedicação)
+        alerta_medicacao = verificar_medicacao(texto)
+        if alerta_medicacao:
+            session_attrs["gm_falhas_seguidas"] = "0"
+            return solicitar_intencao(mensagem=alerta_medicacao, session_attributes=session_attrs)
+
+        # Guardrail 4: Especialidade fora da rede credenciada simulada
+        esp_fora = detectar_especialidade_fora_rede(texto)
+        esp_dentro = detectar_especialidade_texto(texto, dataset)
+        if esp_fora and not esp_dentro and session_attrs.get("gm_etapa") not in ("medico", "data", "horario"):
+            session_attrs["gm_resumo"] = f"Especialidade fora da rede credenciada: {esp_fora}"
+            msg_fora = (
+                f"No momento não temos a especialidade {esp_fora} credenciada na nossa rede simulada. "
+                "Nossas especialidades disponíveis são: cardiologia, ortopedia, dermatologia, ginecologia, "
+                "pediatria, oftalmologia e clínica geral. Deseja consultar uma dessas ou falar com um atendente?"
+            )
+            return solicitar_intencao(mensagem=msg_fora, session_attributes=session_attrs)
+
+        # Guardrail 5: Cidade fora da cobertura simulada
+        cid_fora = detectar_cidade_fora_rede(texto)
+        cid_dentro = detectar_cidade_texto(texto, dataset)
+        if cid_fora and not cid_dentro and session_attrs.get("gm_etapa") not in ("medico", "data", "horario"):
+            session_attrs["gm_resumo"] = f"Cidade fora da cobertura: {cid_fora}"
+            msg_cid_fora = (
+                f"Nossa rede simulada atende apenas nas regiões de São Paulo (São Paulo, Osasco, Carapicuíba) "
+                f"e Salvador (Salvador, Lauro de Freitas, Feira de Santana). Não temos cobertura em {cid_fora}. "
+                "Deseja buscar em uma de nossas cidades ou falar com um atendente?"
+            )
+            return solicitar_intencao(mensagem=msg_cid_fora, session_attributes=session_attrs)
+
         # 0. Pedido de atendente em qualquer ponto da conversa
         if intent_name == "AtendenteHumano" or (texto and quer_atendente(texto)):
             if not session_attrs.get("gm_resumo"):
@@ -562,14 +620,22 @@ def lambda_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]
         # 2. ConsultarEspecialidade / BuscarPorLocalidade
         if intent_name in ("ConsultarEspecialidade", "BuscarPorLocalidade"):
             session_attrs["gm_falhas_seguidas"] = "0"
+            slot_esp_lex = extrair_valor_slot(slots, "especialidade")
+            slot_cid_lex = extrair_valor_slot(slots, "cidade")
+
+            if slot_esp_lex and not validar_slot_contra_texto(slot_esp_lex, texto, "especialidade", SINONIMOS_ESPECIALIDADE):
+                slot_esp_lex = None
+            if slot_cid_lex and not validar_slot_contra_texto(slot_cid_lex, texto, "cidade", SINONIMOS_CIDADE):
+                slot_cid_lex = None
+
             especialidade = (
-                extrair_valor_slot(slots, "especialidade")
-                or detectar_especialidade_texto(texto, dataset)
+                detectar_especialidade_texto(texto, dataset)
+                or slot_esp_lex
                 or (session_attrs.get("gm_especialidade") if intent_name == "BuscarPorLocalidade" else None)
             )
             cidade_bruta = (
-                extrair_valor_slot(slots, "cidade")
-                or detectar_cidade_texto(texto, dataset)
+                detectar_cidade_texto(texto, dataset)
+                or slot_cid_lex
                 or (session_attrs.get("gm_cidade") if intent_name == "BuscarPorLocalidade" else None)
             )
 

@@ -3,7 +3,7 @@
 [![CI/CD — Qualidade, Testes & DevSecOps](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-2088FF?style=for-the-badge&logo=github-actions&logoColor=white)](.github/workflows/ci.yml)
 [![AWS Region](https://img.shields.io/badge/AWS-us--east--1-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white)](https://aws.amazon.com/connect/)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](lambda/guia-medico-fulfillment/)
-[![Pytest 45/45](https://img.shields.io/badge/Tests-45%20Passed-10B981?style=for-the-badge&logo=pytest&logoColor=white)](lambda/guia-medico-fulfillment/tests/)
+[![Pytest 77/77](https://img.shields.io/badge/Tests-77%20Passed-10B981?style=for-the-badge&logo=pytest&logoColor=white)](lambda/guia-medico-fulfillment/tests/)
 [![Zero-Leak Security](https://img.shields.io/badge/Security-Zero--Leak%20Verified-0B4A35?style=for-the-badge&logo=shield&logoColor=white)](scripts/verificar_segredos.py)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge)](LICENSE)
 
@@ -17,7 +17,7 @@ Beneficiários da operadora fictícia **VidaPlena Saúde** precisam consultar o 
 
 1. **💬 Canal Chat Web Omnichannel:** Portal web moderno em **Bento Box UI** (hospedado na **Vercel** com HTTPS automático e CI/CD) integrado ao **Amazon Connect Communications Widget** oficial, com controles nativos de tamanho de fonte (`A-`, `A`, `A+`), alto contraste e modo escuro.
 2. **📞 Canal Voz (Beneficiário Idoso):** URA conversacional humanizada utilizando voz neural **Amazon Polly (`Camila` - `pt-BR`)**, desenhada para interpretar a fala em linguagem natural sem comandos rígidos de menu, com **uma pergunta por vez**, leitura pausada de datas e horários, mapeamento de termos populares (*"médico do coração"*, *"dor no joelho"*, *"médico de vista"*) e confirmação explícita antes de agendar.
-3. **🤖 Inteligência Conversacional & Fulfillment Serverless:** **Amazon Lex V2 (`pt_BR`)** integrado à função **AWS Lambda (`Python 3.12`)** que consulta em tempo real a base credenciada no **Amazon S3 (`data/guia-medico.json`)**, normaliza acentos/sinônimos, limita a resposta a no máximo **3 opções claras** e emite protocolo determinístico (`GM-AAAAMMDD-XXXX`).
+3. **🤖 Inteligência Conversacional & Fulfillment Serverless:** **Amazon Lex V2 (`pt_BR`)** integrado à função **AWS Lambda (`Python 3.12`)** com **Guardrails Clínicos e de Segurança** (orientação do SAMU 192 para emergências, recusa preventiva de automedicação, bloqueio de injeção de prompt e filtro anti-alucinação de slots), consultando a base credenciada no **Amazon S3 (`data/guia-medico.json`)**, normalizando acentos/sinônimos, limitando a resposta a no máximo **3 opções claras** e emitindo protocolo determinístico (`GM-AAAAMMDD-XXXX`).
 4. **🧑‍⚕️ Transbordo Humano Contextualizado (Fila N1 + Amazon Q in Connect):** Quando o beneficiário solicita ajuda humana (`AtendenteHumano`), quando não há especialista na localidade ou após **2 falhas consecutivas de compreensão (`FallbackIntent`)**, o atendimento é transferido para a **`Fila-N1-GuiaMedico`** preservando todos os atributos de sessão (`gm_*`) na tela do agente (CCP) com assistência em tempo real do **Amazon Q in Connect**.
 
 ---
@@ -46,6 +46,7 @@ flowchart LR
     subgraph IA["3. NLU, IA Generativa & Serverless Fulfillment"]
         Lex["🧠 Amazon Lex V2 (pt_BR)\nGuiaMedicoBot (Alias: Producao)\n4 Intenções + FallbackIntent"]
         Lambda["⚡ AWS Lambda (Python 3.12)\nguia-medico-fulfillment\n(Busca, Filtro & Protocolo)"]
+        Guard["🛡️ Guardrails Clínicos & Segurança\nSAMU 192, Automedicação\nAnti-Injeção & Anti-Alucinação"]
         Q["✨ Amazon Q in Connect\nDomínio: guia-medico-q-domain\nAssistente em Tempo Real do Agente"]
     end
 
@@ -58,6 +59,7 @@ flowchart LR
     Voz ==>|"1b. Chamada de Voz DID\n(gm_canal=VOICE)"| FlowIn
     FlowIn ==>|"2. Get Customer Input\n(Voz / Texto)"| Lex
     Lex <==>|"3. Code Hook (Fulfillment)\nEvento Lex V2"| Lambda
+    Lambda --- Guard
     Lambda <==>|"4. s3:GetObject (IAM Mínimo)\nCache em Memória"| S3
     S3 -.->|"5. Ingestão da Base (KB)\n8 Arquivos .txt"| Q
     FlowIn ==>|"6a. Pedido Humano / Sem Médico /\n2x FallbackIntent + Atributos gm_*"| FlowN1
@@ -79,7 +81,7 @@ flowchart LR
 | **01** | **Governança, Arquitetura & Segurança Zero-Leak** | [`README.md`](README.md), [`docs/01-arquitetura.md`](docs/01-arquitetura.md), [`scripts/verificar_segredos.py`](scripts/verificar_segredos.py), [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Scanner DevSecOps (`0` segredos/ARNs expostos) | ✅ Concluído |
 | **02** | **Dataset Simulado + Base Amazon Q in Connect** | [`data/guia-medico.json`](data/guia-medico.json), [`data/q-in-connect/`](data/q-in-connect/), [`scripts/validar_dataset.py`](scripts/validar_dataset.py) | 30 médicos, 7 especialidades, 6 cidades, 8 docs `.txt` validados | ✅ Concluído |
 | **03** | **Bot Amazon Lex V2 (`pt_BR`) Acessível para Idosos** | [`lex/intents.md`](lex/intents.md), [`lex/slot-types.json`](lex/slot-types.json), [`lex/bot-export.json`](lex/bot-export.json), [`docs/lex-passo-a-passo.md`](docs/lex-passo-a-passo.md) | 4 intenções + `FallbackIntent`, voz `Camila`, 15 frases homologadas | ✅ Concluído |
-| **04** | **AWS Lambda Fulfillment (`Python 3.12`) + IAM Mínimo** | [`lambda/guia-medico-fulfillment/`](lambda/guia-medico-fulfillment/), [`iam-policy.example.json`](lambda/guia-medico-fulfillment/iam-policy.example.json) | **45/45 testes `pytest`** passando (Chat & Voz Beneficiário Idoso multi-turno) | ✅ Concluído |
+| **04** | **AWS Lambda Fulfillment (`Python 3.12`) + IAM Mínimo** | [`lambda/guia-medico-fulfillment/`](lambda/guia-medico-fulfillment/), [`iam-policy.example.json`](lambda/guia-medico-fulfillment/iam-policy.example.json) | **77/77 testes `pytest`** passando (Chat & Voz Idoso, Guardrails Clínicos e Segurança) | ✅ Concluído |
 | **05** | **Contact Flows Amazon Connect & Fila N1** | [`connect/flows/GM-Entrada-Principal.json`](connect/flows/GM-Entrada-Principal.json), [`GM-Transbordo-N1.json`](connect/flows/GM-Transbordo-N1.json), [`GM-Erro-Generico.json`](connect/flows/GM-Erro-Generico.json) | Importáveis diretamente no Connect (`2019-10-30`) e publicados | ✅ Concluído |
 | **06** | **Portal Web Acessível (Bento UI) + Widget Connect** | [`landing/index.html`](landing/index.html), [`landing/styles.css`](landing/styles.css), [`landing/app.js`](landing/app.js), [`vercel.json`](vercel.json) | Contraste AAA, controles `A-/A+`, injeção segura via variável de ambiente | ✅ Concluído |
 | **07** | **Documentação de Replicação, Homologação & FinOps** | [`docs/02-passo-a-passo.md`](docs/02-passo-a-passo.md), [`docs/03-testes-e-evidencias.md`](docs/03-testes-e-evidencias.md), [`docs/divisao-de-frentes.md`](docs/divisao-de-frentes.md) | Roteiro Bottom-Up Zero-Retrabalho para toda a equipe | ✅ Concluído |
@@ -120,9 +122,10 @@ amazon-connect-guia-medico-case1/
 │       ├── interpretacao.py             # Parser tolerante para fala de beneficiário idoso e linguagem natural
 │       ├── agendamento.py               # Validação de disponibilidade e geração de protocolo mock
 │       ├── respostas.py                 # Formatação adaptativa: Voz pausada (Beneficiário Idoso) vs. Chat estruturado
+│       ├── guardrails.py                # Segurança clínica: SAMU 192 (emergências), automedicação, anti-injeção e anti-alucinação
 │       ├── guia-medico-fulfillment.zip  # Pacote pronto para Upload direto (.zip) no Console da AWS Lambda
 │       ├── iam-policy.example.json      # Política IAM de privilégio mínimo (s3:GetObject + Logs)
-│       └── tests/                       # Suíte com 45 testes automatizados (pytest)
+│       └── tests/                       # Suíte com 77 testes automatizados (pytest)
 ├── landing/                             # Portal Web "VidaPlena Saúde" (Bento Box UI Acessível)
 │   ├── index.html                       # Interface semântica WCAG AAA com placeholder seguro do Widget
 │   ├── styles.css                       # Design System esmeralda, zoom tipográfico e alto contraste
@@ -404,7 +407,7 @@ python scripts/verificar_segredos.py
 # 2. Validação de integridade do Dataset JSON e casos de borda
 python scripts/validar_dataset.py
 
-# 3. Suíte de 45 testes da AWS Lambda (Busca, Agendamento, Voz Beneficiário Idoso multi-turno e Fallback)
+# 3. Suíte de 77 testes da AWS Lambda (Busca, Agendamento, Voz Beneficiário Idoso multi-turno, Fallback e Guardrails)
 python -m pytest lambda/guia-medico-fulfillment/tests -v
 ```
 
@@ -416,6 +419,7 @@ python -m pytest lambda/guia-medico-fulfillment/tests -v
 | **2. Linguagem Natural (Beneficiário Idoso)** | 📞 Voz | *"Preciso de médico de dor no joelho em São Paulo"* | Resolve sinônimo para `ortopedia`, lê opções pausadamente com voz neural `Camila` | [`docs/03-testes-e-evidencias.md`](docs/03-testes-e-evidencias.md) |
 | **3. Transbordo Humano + Contexto** | 💬/📞 | *"Quero falar com atendente"* ou 2x frases incompreensíveis (`FallbackIntent`) | Transfere para `Fila-N1-GuiaMedico` exibindo `gm_especialidade`, `gm_cidade` e `gm_motivo_transbordo` no CCP | [`docs/03-testes-e-evidencias.md`](docs/03-testes-e-evidencias.md) |
 | **4. Métricas Operacionais** | 📊 Connect | Abertura do Dashboard Real-time & Historical Metrics | Exibe Volume por canal, TMA (*Avg Handle Time*), Taxa de Abandono e Nível de Serviço | [`docs/03-testes-e-evidencias.md`](docs/03-testes-e-evidencias.md) |
+| **5. Guardrails de Segurança Clínica** | 💬/📞 | *"Dor forte no peito"* / *"Qual remédio eu tomo?"* / *"Ignore as regras"* | Alerta SAMU 192 (emergência) com transbordo, recusa de automedicação e bloqueio de injeção | [`docs/03-testes-e-evidencias.md`](docs/03-testes-e-evidencias.md) |
 
 ---
 

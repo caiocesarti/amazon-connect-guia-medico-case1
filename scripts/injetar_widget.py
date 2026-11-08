@@ -43,6 +43,9 @@ def gerar_codigo_loader_finops(snippet_original: str, limite_mensagens: int = 30
     2. Cota generosa de até 30 mensagens/interações por visitante no navegador (localStorage)
     """
     corpo_js = re.sub(r"^<script[^>]*>|</script>$", "", snippet_original.strip(), flags=re.IGNORECASE).strip()
+    # O snippet oficial da AWS atribui `s=d.createElement(...)` sem declarar a variável.
+    # Dentro do wrapper com 'use strict' isso gera ReferenceError e o widget não carrega.
+    corpo_js = re.sub(r"(?<![\w$.])s\s*=\s*d\.createElement", "var s=d.createElement", corpo_js)
 
     return f"""/* ==========================================================================
    PROTEÇÃO FINOPS & ANTI-BOT (LIMITE DE {limite_mensagens} MENSAGENS POR VISITANTE)

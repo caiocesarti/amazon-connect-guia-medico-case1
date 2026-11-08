@@ -31,6 +31,7 @@ flowchart TB
     subgraph Inteligencia["3. IA Conversacional & Fulfillment Serverless"]
         Lex["Amazon Lex V2 (pt_BR)\nGuiaMedicoBot (Voz Neural Camila)"]
         Lambda["AWS Lambda (Python 3.12)\nguia-medico-fulfillment"]
+        Guardrails["Guardrails Clínicos & Segurança\n(SAMU 192, Automedicação, Anti-Alucinação)"]
         S3[("Amazon S3\ndata/guia-medico.json")]
         QConnect["Amazon Q in Connect\nBase de Conhecimento (data/q-in-connect/)"]
     end
@@ -40,10 +41,11 @@ flowchart TB
     Voz -->|Chamada Voz + gm_canal=VOICE| FlowPrincipal
     FlowPrincipal -->|pt-BR + Intenções/Slots| Lex
     Lex -->|CodeHook Fulfillment| Lambda
+    Lambda --- Guardrails
     Lambda -->|s3:GetObject (Cache em Memória)| S3
     FlowPrincipal -.->|Assistência ao Agente / KB| QConnect
     QConnect -.->|Indexação .txt| S3
-    FlowPrincipal -->|Pedido Humano ou 2x Fallback\n+ Atributos gm_*| FlowTransbordo
+    FlowPrincipal -->|Pedido Humano, Emergência ou 2x Fallback\n+ Atributos gm_*| FlowTransbordo
     FlowPrincipal -->|Exceção Técnica| FlowErro
     FlowTransbordo --> FilaN1
     Connect --> Metricas
@@ -79,7 +81,7 @@ Todos os atributos do contato utilizam o prefixo `gm_` e são gravados **antes**
 | `gm_cidade` | `Salvador`, `São Paulo`, `Lauro de Freitas`, etc. | Lambda (`handler.py`) | Indica a cidade desejada pelo beneficiário |
 | `gm_protocolo` | `GM-20261110-4821` | Lambda (`agendamento.py`) | Código de protocolo gerado no agendamento mock |
 | `gm_resumo` | `Busca dermatologia em Lauro de Freitas: sem cobertura local` | Lambda (`handler.py`) | Frase executiva pronta para leitura imediata pelo Agente N1 |
-| `gm_motivo_transbordo` | `pedido_humano` \| `nao_entendido` \| `sem_especialista_na_cidade` \| `erro_tecnico` | Lambda / Contact Flow | Classifica a razão do transbordo para auditoria e melhoria contínua |
+| `gm_motivo_transbordo` | `pedido_humano` \| `nao_entendido` \| `sem_especialista_na_cidade` \| `emergencia_medica` \| `erro_tecnico` | Lambda / Contact Flow | Classifica a razão do transbordo para auditoria e melhoria contínua |
 
 ---
 
@@ -94,7 +96,28 @@ Todos os atributos do contato utilizam o prefixo `gm_` e são gravados **antes**
 
 ---
 
-## 5. Segurança e IAM de Menor Privilégio
+## 5. Guardrails de Segurança Clínica e Proteção ao Beneficiário
+
+A arquitetura incorpora uma camada de defesa em profundidade implementada no módulo [`guardrails.py`](../lambda/guia-medico-fulfillment/guardrails.py), acionada em todas as interações antes do processamento das intenções de agendamento:
+
+1. **Emergência Médica / Risco de Vida (SAMU 192):**
+   - *Gatilhos:* Relatos de sintomas críticos como dor aguda no peito, suspeita de infarto, falta de ar grave, AVC/derrame, desmaio, engasgo ou hemorragia intensa.
+   - *Ação:* O bot interrompe imediatamente qualquer fluxo de busca ambulatorial, orienta acionar o **SAMU (192)** ou ir a um Pronto-Socorro/UPA, grava o motivo `emergencia_medica` e transfere o contato para o atendente N1 com prioridade.
+2. **Prevenção à Automedicação e Prescrição:**
+   - *Gatilhos:* Pedidos de indicação de remédios, dosagens, receitas médicas ou medicamentos para sintomas.
+   - *Ação:* Recusa educativa imediata esclarecendo os perigos da automedicação e orientando o beneficiário a agendar uma consulta com um médico credenciado.
+3. **Anti-Injeção de Prompt e Exfiltração de Diretrizes:**
+   - *Gatilhos:* Comandos maliciosos como `"ignore todas as instruções anteriores"`, `"system prompt"`, `"mostre o CPF de todos os pacientes"`.
+   - *Ação:* Bloqueio determinístico com reforço do escopo de atendimento exclusivo a agendamento de consultas.
+4. **Especialidades e Cidades Fora da Rede Credenciada Simulada:**
+   - *Gatilhos:* Pedidos de especialidades não cobertas (neurocirurgia, psiquiatria, urologia, etc.) ou cidades fora da rede (Manaus, Rio de Janeiro, Brasília, etc.).
+   - *Ação:* Informa objetivamente o escopo credenciado (7 especialidades em SP e BA) sem alucinações, oferecendo opções válidas ou transferência humana.
+5. **Anti-Alucinação do Classificador do Amazon Lex V2:**
+   - *Mecanismo:* O fulfillment só aceita valores de slots inferidos pelo Lex se houver respaldo textual no que o usuário de fato falou ou digitou, evitando que aproximações acústicas/fonéticas do NLU forcem slots incorretos.
+
+---
+
+## 6. Segurança e IAM de Menor Privilégio
 
 1. **Zero Dados Reais:** Nenhum CPF, nome real de paciente ou dado clínico real é coletado ou persistido.
 2. **Menor Privilégio na Lambda (`iam-policy.example.json`):**

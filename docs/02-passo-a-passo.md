@@ -44,13 +44,11 @@ flowchart LR
    - **Runtime:** `Python 3.12`
    - **Architecture:** `x86_64`
    - Clique em **Create function**.
-2. **Subir os 4 arquivos Python:**
-   - Na aba **Code**, copie ou faça upload para a raiz da função dos 4 arquivos da pasta [`lambda/guia-medico-fulfillment/`](../lambda/guia-medico-fulfillment/):
-     - `handler.py`
-     - `busca.py`
-     - `agendamento.py`
-     - `respostas.py`
-   - Clique no botão **Deploy**.
+2. **Subir o Código da Função (ZIP Pré-Empacotado):**
+   - Na aba **Code**, clique em **Upload from** -> **.zip file** e selecione o pacote pré-empacotado:
+     - [`lambda/guia-medico-fulfillment/guia-medico-fulfillment.zip`](../lambda/guia-medico-fulfillment/guia-medico-fulfillment.zip)
+   - *(Alternativamente, suba os 6 arquivos Python: `handler.py`, `busca.py`, `agendamento.py`, `interpretacao.py`, `respostas.py` e `guardrails.py`)*.
+   - Clique em **Save** (ou **Deploy**).
    - Role até **Runtime settings** -> clique em **Edit** -> altere **Handler** de `lambda_function.lambda_handler` para:
      ```text
      handler.lambda_handler
