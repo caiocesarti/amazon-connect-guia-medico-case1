@@ -1,0 +1,81 @@
+name: CI — Governança, Segurança e Testes (Guia Médico)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  seguranca-e-governanca:
+    name: 1. Varredura de Segredos e IDs AWS
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Executar scanner de segredos e ARNs reais
+        run: python scripts/verificar_segredos.py
+
+  validacao-dados-e-contratos:
+    name: 2. Validação do Dataset, Q in Connect e Contratos JSON
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validar integridade de data/guia-medico.json e Q in Connect
+        run: python scripts/validar_dataset.py
+
+      - name: Validar sintaxe JSON dos contratos Lex V2 e Contact Flows
+        run: |
+          python -c "
+          import json, pathlib
+          arquivos = [
+              'data/guia-medico.json',
+              'lex/slot-types.json',
+              'lex/bot-export.json',
+              'connect/flows/GM-Entrada-Principal.json',
+              'connect/flows/GM-Transbordo-N1.json',
+              'connect/flows/GM-Erro-Generico.json',
+              'lambda/guia-medico-fulfillment/iam-policy.example.json',
+              'vercel.json'
+          ]
+          for arq in arquivos:
+              p = pathlib.Path(arq)
+              assert p.exists(), f'Arquivo ausente: {arq}'
+              json.loads(p.read_text(encoding='utf-8'))
+              print(f'[OK] JSON válido: {arq}')
+          "
+
+  testes-unitarios-lambda:
+    name: 3. Testes Unitários da Lambda (Lex V2 Fulfillment)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar pytest
+        run: pip install pytest
+
+      - name: Executar suíte de testes unitários da Lambda
+        run: python -m pytest lambda/guia-medico-fulfillment/tests -v

@@ -1,0 +1,44 @@
+# Variáveis de ambiente e segredos locais
+.env
+.env.*
+!.env.example
+
+# Chaves, certificados e credenciais AWS locais
+*.pem
+*.key
+.aws/
+
+# Snippet real do widget do Amazon Connect (nunca versionar!)
+landing/widget-snippet.local.html
+landing/connect-widget-loader.js
+landing/index.built.html
+
+# Exports brutos não sanitizados (se gerados localmente antes da sanitização)
+*.raw.json
+
+# Python / Lambda / Testes
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+
+# Node / Ferramentas locais
+node_modules/
+
+# Pacotes e artefatos de deploy (exceto o zip pronto da Lambda para facilitar replicação)
+*.zip
+!lambda/guia-medico-fulfillment/guia-medico-fulfillment.zip
+dist/
+build/
+.aws-sam/
+
+# Sistema Operacional e IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

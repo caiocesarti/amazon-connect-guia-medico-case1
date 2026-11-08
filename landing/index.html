@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="VidaPlena Saúde — Guia Médico e Agendamento de Consultas. Encontre especialistas na Bahia e em São Paulo e agende pelo chat ou telefone." />
+  <title>VidaPlena Saúde | Guia Médico e Agendamento Online</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a href="#conteudo-principal" class="skip-link">Pular para o conteúdo principal</a>
+
+  <!-- Barra Superior de Atendimento e Acessibilidade -->
+  <div class="utility-bar" role="region" aria-label="Atendimento ao beneficiário e ajustes de leitura">
+    <div class="container utility-inner">
+      <div class="env-notice">
+        <span class="status-led" aria-hidden="true"></span>
+        <span>Central do Beneficiário 24h • Agendamento imediato na Bahia e em São Paulo</span>
+      </div>
+
+      <div class="a11y-toolbar" role="group" aria-label="Ajustes de leitura e contraste">
+        <span class="a11y-caption">Tamanho da letra:</span>
+        <button type="button" id="btn-font-decrease" class="a11y-chip" aria-label="Diminuir tamanho da letra">A−</button>
+        <button type="button" id="btn-font-reset" class="a11y-chip" aria-label="Tamanho padrão da letra">A</button>
+        <button type="button" id="btn-font-increase" class="a11y-chip" aria-label="Aumentar tamanho da letra">A+</button>
+        <span class="a11y-sep" aria-hidden="true"></span>
+        <button type="button" id="btn-theme-toggle" class="a11y-chip a11y-theme-btn" aria-pressed="false" aria-label="Alternar alto contraste escuro">
+          <svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+          <span id="theme-text">Alto Contraste</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navegação Principal -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="#" class="brand" aria-label="VidaPlena Saúde — Início">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20M2 12h20" />
+            <rect x="5" y="5" width="14" height="14" rx="4" />
+          </svg>
+        </span>
+        <div class="brand-copy">
+          <span class="brand-title">VidaPlena</span>
+          <span class="brand-tag">Rede Médica &amp; Diagnóstico</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Seções da página">
+        <a href="#experiencia-bento">Como Agendar</a>
+        <a href="#especialidades-bento">Especialidades</a>
+        <a href="#diretorio-medicos">Corpo Clínico</a>
+        <a href="#canal-voz">Agendamento por Telefone</a>
+        <a href="#faq-chat">Dúvidas sobre o Chat</a>
+      </nav>
+
+      <div class="nav-cta">
+        <button type="button" class="btn btn-primary btn-open-chat" data-action="open-chat">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+          </svg>
+          <span>Agendar pelo Chat</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo-principal">
+    <!-- HERO EDITORIAL + BENTO MOSAIC -->
+    <section class="hero-section" aria-labelledby="hero-heading">
+      <div class="container hero-layout">
+        <div class="hero-editorial">
+          <div class="eyebrow">
+            <span class="eyebrow-pill">GUIA MÉDICO DIGITAL</span>
+            <span>Atendimento acolhedor para todas as idades</span>
+          </div>
+
+          <h1 id="hero-heading">
+            Cuidado médico no seu tempo, <em>sem filas</em> e sem menus complicados.
+          </h1>
+
+          <p class="hero-sub">
+            Encontre especialistas da rede <strong>VidaPlena</strong> em <strong>Salvador, Lauro de Freitas, Feira de Santana, São Paulo, Osasco e Carapicuíba</strong>. Converse pelo nosso chat online ou ligue para nossa central de voz com atendimento calmo e humanizado.
+          </p>
+
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary btn-lg btn-open-chat" data-action="open-chat">
+              <span>Agendar Consulta pelo Chat</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </button>
+            <a href="#diretorio-medicos" class="btn btn-ghost btn-lg">
+              Consultar médicos e endereços
+            </a>
+          </div>
+
+          <!-- Atalhos de busca rápida -->
+          <div class="quick-prompts" aria-label="Buscas mais procuradas">
+            <span class="quick-label">Mais procurados hoje:</span>
+            <button type="button" class="prompt-tag" data-quick-esp="cardiologia" data-quick-cid="Salvador">Cardiologia em Salvador</button>
+            <button type="button" class="prompt-tag" data-quick-esp="ortopedia" data-quick-cid="São Paulo">Ortopedia em São Paulo</button>
+            <button type="button" class="prompt-tag" data-quick-esp="clinica geral" data-quick-cid="Osasco">Clínico Geral em Osasco</button>
+          </div>
+        </div>
+
+        <!-- Mosaico Bento Direito do Hero -->
+        <div class="hero-bento">
+          <div class="hb-card hb-photo-main">
+            <img
+              src="https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=1000&q=85"
+              alt="Médica especialista conversando com paciente idoso em consultório claro e acolhedor"
+            />
+            <div class="hb-photo-overlay">
+              <span class="hb-tag">Acolhimento Sênior</span>
+              <p>Consultas com tempo dedicado à escuta, explicações claras e confirmação passo a passo.</p>
+            </div>
+          </div>
+
+          <div class="hb-card hb-metric-dark">
+            <div class="hb-metric-top">
+              <span class="mono-label">AGENDAMENTO DIRETO</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <div class="hb-metric-value">Em 1 min</div>
+            <p class="hb-metric-desc">Apresentamos os 3 especialistas com as vagas mais próximas de você.</p>
+          </div>
+
+          <div class="hb-card hb-protocol-preview">
+            <div class="hb-proto-header">
+              <span class="mono-badge">GM-20261110-4821</span>
+              <span class="proto-status">Confirmado</span>
+            </div>
+            <p class="proto-doc">Dra. Mariana Rios</p>
+            <span class="proto-meta">Cardiologia • Caminho das Árvores, Salvador • 08:30</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BENTO GRID PRINCIPAL: JORNADA DO PACIENTE -->
+    <section id="experiencia-bento" class="section" aria-labelledby="bento-heading">
+      <div class="container">
+        <div class="section-intro">
+          <div>
+            <span class="section-kicker">Simples do início ao fim</span>
+            <h2 id="bento-heading">Um Guia Médico que entende você de verdade</h2>
+          </div>
+          <p class="section-lead">
+            Pensado para pacientes, familiares e idosos que valorizam agilidade, clareza e respeito ao seu tempo.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Bento Cell 1: Span 7 -->
+          <article class="bento-item bento-span-7 bento-forest">
+            <div class="bento-content">
+              <div class="bento-step-pill">01 • Fale com suas próprias palavras</div>
+              <h3>Não sabe o nome técnico da especialidade? Não tem problema.</h3>
+              <p>
+                No chat ou no telefone, você pode descrever o que está sentindo como falaria na recepção da clínica. Nosso assistente identifica imediatamente o especialista ideal para o seu caso.
+              </p>
+
+              <div class="translation-pills" aria-label="Exemplos de frases compreendidas no atendimento">
+                <div class="trans-row">
+                  <span class="trans-said">"Preciso passar num médico do coração"</span>
+                  <span class="trans-arrow" aria-hidden="true">→</span>
+                  <span class="trans-resolved">Cardiologia</span>
+                </div>
+                <div class="trans-row">
+                  <span class="trans-said">"Estou com muita dor no joelho"</span>
+                  <span class="trans-arrow" aria-hidden="true">→</span>
+                  <span class="trans-resolved">Ortopedia</span>
+                </div>
+                <div class="trans-row">
+                  <span class="trans-said">"Quero marcar exame com médico de vista"</span>
+                  <span class="trans-arrow" aria-hidden="true">→</span>
+                  <span class="trans-resolved">Oftalmologia</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Bento Cell 2: Span 5 -->
+          <article class="bento-item bento-span-5 bento-photo-split">
+            <div class="bento-content">
+              <div class="bento-step-pill">02 • Escolha tranquila e segura</div>
+              <h3>Opções objetivas e confirmação antes de agendar</h3>
+              <p>
+                Mostramos até 3 médicos com os horários mais próximos na sua cidade, incluindo endereço completo. Antes de finalizar, confirmamos o médico, o dia e a hora com você e geramos seu protocolo na hora.
+              </p>
+            </div>
+            <div class="bento-media-bottom">
+              <img
+                src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=800&q=80"
+                alt="Médica apresentando orientações de forma atenciosa ao paciente"
+                loading="lazy"
+              />
+            </div>
+          </article>
+
+          <!-- Bento Cell 3: Span 4 -->
+          <article class="bento-item bento-span-4 bento-surface">
+            <div class="bento-content">
+              <div class="bento-step-pill">03 • Atendimento Humano</div>
+              <h3>Nossa equipe recebe seu histórico sem você repetir nada</h3>
+              <p>
+                Se preferir conversar com um consultor de atendimento, basta pedir no chat ou na ligação. Quem assume a conversa já vê na tela tudo o que você informou:
+              </p>
+              <div class="context-tags" aria-label="Informações encaminhadas ao consultor">
+                <code>Especialidade desejada</code>
+                <code>Sua cidade</code>
+                <code>Preferência de horário</code>
+                <code>Resumo do pedido</code>
+              </div>
+            </div>
+          </article>
+
+          <!-- Bento Cell 4: Span 4 -->
+          <article class="bento-item bento-span-4 bento-warm">
+            <div class="bento-content">
+              <div class="bento-step-pill">Presença Regional</div>
+              <h3>Unidades credenciadas na Bahia e em São Paulo</h3>
+              <ul class="city-list">
+                <li>
+                  <span>Salvador, BA</span>
+                  <strong>7 especialistas</strong>
+                </li>
+                <li>
+                  <span>Lauro de Freitas, BA</span>
+                  <strong>4 especialistas</strong>
+                </li>
+                <li>
+                  <span>Feira de Santana, BA</span>
+                  <strong>4 especialistas</strong>
+                </li>
+                <li>
+                  <span>São Paulo, SP</span>
+                  <strong>8 especialistas</strong>
+                </li>
+                <li>
+                  <span>Osasco, SP</span>
+                  <strong>4 especialistas</strong>
+                </li>
+                <li>
+                  <span>Carapicuíba, SP</span>
+                  <strong>3 especialistas</strong>
+                </li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- Bento Cell 5: Span 4 -->
+          <article class="bento-item bento-span-4 bento-surface">
+            <div class="bento-content">
+              <div class="bento-step-pill">Apoio Integral</div>
+              <h3>Sempre uma alternativa perto de você</h3>
+              <p>
+                Caso uma especialidade específica não tenha agenda no seu bairro ou município, indicamos na hora o consultório mais próximo na cidade vizinha ou orientamos sobre nosso pronto atendimento.
+              </p>
+              <button type="button" class="btn btn-outline btn-sm btn-open-chat" style="margin-top: auto;">
+                Conversar pelo Chat
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- BENTO MOSAIC DE ESPECIALIDADES -->
+    <section id="especialidades-bento" class="section section-tinted" aria-labelledby="esp-heading">
+      <div class="container">
+        <div class="section-intro">
+          <div>
+            <span class="section-kicker">Cuidado multidisciplinar</span>
+            <h2 id="esp-heading">Especialidades da Rede VidaPlena</h2>
+          </div>
+          <p class="section-lead">
+            Selecione a área desejada para conhecer nossos especialistas, endereços de consultório e próximos horários livres.
+          </p>
+        </div>
+
+        <div class="specialty-bento">
+          <!-- Destaque 1: Cardiologia -->
+          <button type="button" class="spec-tile spec-featured" data-filter-esp="cardiologia">
+            <img src="https://images.unsplash.com/photo-1628348068343-c6a848d2b6dd?auto=format&fit=crop&w=800&q=80" alt="Atendimento em Cardiologia" loading="lazy" />
+            <div class="spec-overlay">
+              <span class="spec-count">Atendimento nas 6 cidades</span>
+              <h3>Cardiologia</h3>
+              <p>Saúde do coração, acompanhamento de hipertensão, arritmias e avaliação cardiológica preventiva.</p>
+              <span class="spec-action">Ver cardiologistas e horários →</span>
+            </div>
+          </button>
+
+          <!-- Destaque 2: Ortopedia -->
+          <button type="button" class="spec-tile spec-featured" data-filter-esp="ortopedia">
+            <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=800&q=80" alt="Atendimento em Ortopedia" loading="lazy" />
+            <div class="spec-overlay">
+              <span class="spec-count">Atendimento nas 6 cidades</span>
+              <h3>Ortopedia e Traumatologia</h3>
+              <p>Tratamento de dores articulares, joelho, coluna, ombro e reabilitação da mobilidade.</p>
+              <span class="spec-action">Ver ortopedistas e horários →</span>
+            </div>
+          </button>
+
+          <!-- Clínica Geral -->
+          <button type="button" class="spec-tile" data-filter-esp="clinica geral">
+            <img src="https://images.unsplash.com/photo-1666214280557-f1b5022eb634?auto=format&fit=crop&w=600&q=80" alt="Consulta em Clínica Geral" loading="lazy" />
+            <div class="spec-overlay">
+              <span class="spec-count">6 unidades</span>
+              <h3>Clínica Geral</h3>
+              <p>Check-up anual, exames de rotina e cuidado integral à saúde.</p>
+              <span class="spec-action">Ver médicos →</span>
+            </div>
+          </button>
+
+          <!-- Pediatria -->
+          <button type="button" class="spec-tile" data-filter-esp="pediatria">
+            <img src="https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?auto=format&fit=crop&w=600&q=80" alt="Consulta em Pediatria" loading="lazy" />
+            <div class="spec-overlay">
+              <span class="spec-count">Salvador, Lauro, SP e Osasco</span>
+              <h3>Pediatria</h3>
+              <p>Cuidado dedicado à infância, crescimento saudável e orientação às famílias.</p>
+              <span class="spec-action">Ver pediatras →</span>
+            </div>
+          </button>
+
+          <!-- Dermatologia -->
+          <button type="button" class="spec-tile" data-filter-esp="dermatologia">
+            <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=600&q=80" alt="Consulta em Dermatologia" loading="lazy" />
+            <div class="spec-overlay">
+              <span class="spec-count">Salvador, Feira e São Paulo</span>
+              <h3>Dermatologia</h3>
+              <p>Saúde clínica da pele, revisão de sinais, alergias e tratamentos dermatológicos.</p>
+              <span class="spec-action">Ver dermatologistas →</span>
+            </div>
+          </button>
+
+          <!-- Ginecologia & Oftalmologia -->
+          <div class="spec-split-col">
+            <button type="button" class="spec-tile-compact" data-filter-esp="ginecologia">
+              <div>
+                <span class="spec-count-inline">Salvador e São Paulo</span>
+                <h3>Ginecologia</h3>
+                <p>Saúde da mulher, rotina preventiva e acompanhamento em todas as fases.</p>
+              </div>
+              <span class="spec-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button type="button" class="spec-tile-compact" data-filter-esp="oftalmologia">
+              <div>
+                <span class="spec-count-inline">Unidade Moema • São Paulo</span>
+                <h3>Oftalmologia</h3>
+                <p>Exames de vista completos, pressão ocular e saúde da visão.</p>
+              </div>
+              <span class="spec-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIRETÓRIO INTERATIVO DE MÉDICOS -->
+    <section id="diretorio-medicos" class="section" aria-labelledby="dir-heading">
+      <div class="container">
+        <div class="section-intro">
+          <div>
+            <span class="section-kicker">Guia Médico Online</span>
+            <h2 id="dir-heading">Encontre seu médico e veja o próximo horário</h2>
+          </div>
+          <p class="section-lead">
+            Filtre por especialidade e cidade ou clique diretamente em <strong>Agendar pelo Chat</strong> no cartão do profissional escolhido.
+          </p>
+        </div>
+
+        <form id="form-filtro-guia" class="directory-controls" aria-label="Filtrar especialistas por área e município">
+          <div class="control-field">
+            <label for="select-especialidade">Especialidade</label>
+            <select id="select-especialidade" name="especialidade">
+              <option value="">Todas as especialidades</option>
+              <option value="cardiologia">Cardiologia</option>
+              <option value="ortopedia">Ortopedia</option>
+              <option value="clinica geral">Clínica Geral</option>
+              <option value="pediatria">Pediatria</option>
+              <option value="dermatologia">Dermatologia</option>
+              <option value="ginecologia">Ginecologia</option>
+              <option value="oftalmologia">Oftalmologia</option>
+            </select>
+          </div>
+
+          <div class="control-field">
+            <label for="select-cidade">Cidade</label>
+            <select id="select-cidade" name="cidade">
+              <option value="">Todas as cidades (BA e SP)</option>
+              <option value="Salvador">Salvador — BA</option>
+              <option value="Lauro de Freitas">Lauro de Freitas — BA</option>
+              <option value="Feira de Santana">Feira de Santana — BA</option>
+              <option value="São Paulo">São Paulo — SP</option>
+              <option value="Osasco">Osasco — SP</option>
+              <option value="Carapicuíba">Carapicuíba — SP</option>
+            </select>
+          </div>
+
+          <div class="control-actions">
+            <button type="submit" class="btn btn-primary">Buscar Médicos</button>
+            <button type="button" id="btn-limpar-filtro" class="btn btn-ghost">Ver Todos</button>
+          </div>
+        </form>
+
+        <div id="status-filtro" class="directory-count" role="status" aria-live="polite"></div>
+
+        <div id="lista-medicos" class="doctors-bento-list" aria-label="Lista de médicos credenciados">
+          <!-- Renderizado via app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- CANAL DE VOZ ACESSÍVEL PARA IDOSOS -->
+    <section id="canal-voz" class="section section-tinted" aria-labelledby="voz-heading">
+      <div class="container">
+        <div class="voice-bento-card">
+          <div class="voice-copy">
+            <span class="section-kicker">Atendimento Telefônico Dedicado</span>
+            <h2 id="voz-heading">Prefere ligar e agendar por voz com toda a calma?</h2>
+            <p class="voice-lead">
+              Nosso atendimento por telefone foi criado especialmente para quem prefere conversar sem pressa e sem precisar digitar números no aparelho. Basta dizer o que procura e nossa central conduz você passo a passo.
+            </p>
+
+            <div class="voice-number-box" role="region" aria-label="Telefone da Central de Agendamento">
+              <div class="vn-icon" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg>
+              </div>
+              <div>
+                <span class="vn-caption">Central VidaPlena de Agendamento (Ligação Gratuita)</span>
+                <strong class="vn-digits">0800 770 4000 <span class="vn-sub">• Atendimento 24 horas</span></strong>
+              </div>
+            </div>
+
+            <div class="voice-pillars">
+              <div class="vp-item">
+                <strong>Uma pergunta por vez</strong>
+                <span>Diálogo pausado para você ouvir e anotar o endereço com tranquilidade.</span>
+              </div>
+              <div class="vp-item">
+                <strong>Horários ditos com clareza</strong>
+                <span>Datas e horários falados por extenso e confirmados antes da marcação.</span>
+              </div>
+              <div class="vp-item">
+                <strong>Consultor humano sempre disponível</strong>
+                <span>Diga "falar com atendente" a qualquer momento para conversar com nossa equipe.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="voice-visual">
+            <img
+              src="./assets/atendimento-voz-idoso.jpg"
+              alt="Paciente idoso sorrindo enquanto conversa confortavelmente ao telefone em casa e anota o horário da consulta"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO DE FAQ: COMO USAR O CHAT E AGENDAR -->
+    <section id="faq-chat" class="section" aria-labelledby="faq-heading">
+      <div class="container faq-layout">
+        <div class="faq-sidebar">
+          <span class="section-kicker">Tire suas dúvidas</span>
+          <h2 id="faq-heading">Como funciona o agendamento pelo Chat</h2>
+          <p>
+            Preparamos respostas rápidas para ajudar você a encontrar seu especialista e marcar sua consulta em poucos segundos.
+          </p>
+          <div class="faq-cta-card">
+            <strong>Precisa de ajuda agora?</strong>
+            <p>Nosso chat está disponível 24 horas para buscar médicos ou falar com nossa equipe.</p>
+            <button type="button" class="btn btn-primary btn-open-chat" data-action="open-chat">
+              Iniciar Atendimento no Chat
+            </button>
+          </div>
+        </div>
+
+        <div class="faq-accordion">
+          <details class="faq-item" open>
+            <summary>
+              <span>Como faço para iniciar uma conversa e buscar um médico no chat?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>
+                Basta clicar no botão <strong>"Agendar pelo Chat"</strong> no topo do site ou em qualquer cartão de médico. Quando a janela abrir no canto da tela, escreva a especialidade e a sua cidade — por exemplo: <em>"Cardiologista em Salvador"</em> ou <em>"Ortopedista em São Paulo"</em>.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>E se eu não souber o nome exato da especialidade médica?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>
+                Você pode escrever exatamente como se sente ou usar termos do dia a dia, como <em>"médico do coração"</em>, <em>"dor no joelho"</em>, <em>"médico de pele"</em>, <em>"médico de vista"</em> ou <em>"consulta de rotina"</em>. O chat entende sua necessidade e mostra os especialistas adequados.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Como escolho o horário e recebo meu comprovante de agendamento?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>
+                Após ver as opções de médicos, informe com qual profissional deseja agendar, o dia e o horário preferido. Para sua segurança, o assistente pedirá que você confirme os dados dizendo <strong>"Sim"</strong> e, em seguida, enviará seu número de protocolo (ex.: <code>GM-20261110-4821</code>) com o endereço completo do consultório.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>O que acontece se não houver a especialidade que procuro na minha cidade?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>
+                Se aquela especialidade específica não tiver consultório no seu município no momento, o chat informa imediatamente quais cidades próximas contam com o especialista e oferece transferir você para um consultor ajudar com o agendamento ou teleconsulta.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Posso falar com um atendente humano pelo chat? Vou precisar repetir tudo?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>
+                Sim! A qualquer momento basta digitar <strong>"quero falar com um atendente"</strong>. Transferimos sua conversa imediatamente para nossa equipe de atendimento, que já recebe na tela a especialidade e a cidade que você estava buscando para que você não precise repetir nenhuma informação.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Como faço para aumentar o tamanho das letras desta página?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>
+                No topo da página (barra escura superior), clique no botão <strong>A+</strong> para ampliar todas as letras do site ou em <strong>Alto Contraste</strong> para ativar o fundo escuro de leitura confortável.
+              </p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- RODAPÉ DA CLÍNICA COM DISCLAIMER DISCRETO DO GRUPO 5 -->
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <div class="brand-copy">
+            <span class="brand-title" style="color: #ffffff;">VidaPlena Saúde</span>
+            <span class="brand-tag" style="color: #94a3b8;">Rede Médica Credenciada • BA &amp; SP</span>
+          </div>
+          <p class="footer-desc">
+            Atendimento omnichannel integrado via chat online e voz com foco em acolhimento, clareza e acessibilidade.
+          </p>
+        </div>
+
+        <div class="footer-links-col">
+          <strong>Unidades de Atendimento</strong>
+          <span>Salvador • Lauro de Freitas • Feira de Santana</span>
+          <span>São Paulo • Osasco • Carapicuíba</span>
+        </div>
+
+        <div class="footer-links-col">
+          <strong>Canais de Agendamento</strong>
+          <span>Chat Online 24h (nesta página)</span>
+          <span>Central de Voz: 0800 770 4000</span>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p class="footer-disclaimer-discreet">
+          Projeto acadêmico demonstrativo desenvolvido pelo <strong>Grupo 5</strong> (Escola da Nuvem — Case Amazon Connect). Ambiente de simulação: profissionais, CRMs, endereços e protocolos são fictícios para fins de avaliação.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- BOTÃO FLUTUANTE DE CHAT NO CANTO INFERIOR DIREITO -->
+  <button
+    type="button"
+    id="floating-chat-btn"
+    class="chat-fab btn-open-chat"
+    data-action="open-chat"
+    aria-label="Abrir chat de atendimento online"
+  >
+    <span class="chat-fab-icon" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+      </svg>
+      <span class="chat-fab-dot"></span>
+    </span>
+    <span class="chat-fab-text">
+      <strong>Chat Online</strong>
+      <small>Agende agora</small>
+    </span>
+  </button>
+
+  <!-- DRAWER DE CHAT (Exibido quando o snippet da instância ainda não foi injetado) -->
+  <div id="chat-preview-modal" class="chat-drawer" role="dialog" aria-modal="true" aria-labelledby="chat-modal-title" hidden>
+    <div class="chat-drawer-header">
+      <div class="cd-title">
+        <span class="cd-online-dot" aria-hidden="true"></span>
+        <div>
+          <h2 id="chat-modal-title">Atendimento VidaPlena Saúde</h2>
+          <small>Guia Médico • Online agora</small>
+        </div>
+      </div>
+      <button type="button" id="btn-close-modal" class="cd-close" aria-label="Fechar janela de chat">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="chat-messages" class="chat-drawer-messages" aria-live="polite">
+      <div class="chat-msg bot">
+        Olá! Bem-vindo ao atendimento da <strong>VidaPlena Saúde</strong>.<br /><br />
+        Posso ajudar você a encontrar especialistas na sua cidade, consultar horários ou agendar sua consulta. Qual especialidade você procura hoje?
+      </div>
+    </div>
+
+    <div class="chat-drawer-suggestions" aria-label="Sugestões rápidas">
+      <button type="button" class="quick-reply-btn" data-utterance="Cardiologista em Salvador">Cardiologista em Salvador</button>
+      <button type="button" class="quick-reply-btn" data-utterance="Estou com dor no joelho em São Paulo">Dor no joelho em SP</button>
+      <button type="button" class="quick-reply-btn" data-utterance="Agendar com esp-001 dia 2026-11-10 às 08:30">Agendar Dra. Mariana (10/11)</button>
+      <button type="button" class="quick-reply-btn" data-utterance="Quero falar com atendente">Falar com Atendente</button>
+    </div>
+
+    <form id="chat-preview-form" class="chat-drawer-input">
+      <label for="chat-input" class="sr-only">Digite sua mensagem</label>
+      <input
+        type="text"
+        id="chat-input"
+        placeholder="Digite a especialidade e sua cidade..."
+        autocomplete="off"
+        required
+      />
+      <button type="submit" class="btn btn-primary btn-send-msg">Enviar</button>
+    </form>
+  </div>
+
+  <!-- AMAZON_CONNECT_WIDGET_PLACEHOLDER -->
+  <script src="./app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+{
+  "versao": "1.0",
+  "botName": "GuiaMedicoBot",
+  "localeId": "pt_BR",
+  "descricao": "Custom Slot Types para o GuiaMedicoBot no Amazon Lex V2 (pt_BR) com sinônimos adaptados à fala natural e público idoso.",
+  "slotTypes": [
+    {
+      "slotTypeName": "Especialidade",
+      "description": "Especialidades médicas atendidas pelo Guia Médico simulado, incluindo termos populares e sintomas comuns falados por beneficiários.",
+      "valueSelectionSetting": {
+        "resolutionStrategy": "TOP_RESOLUTION"
+      },
+      "slotTypeValues": [
+        {
+          "sampleValue": { "value": "cardiologia" },
+          "synonyms": [
+            { "value": "cardiologista" },
+            { "value": "médico do coração" },
+            { "value": "medico do coracao" },
+            { "value": "coração" },
+            { "value": "coracao" },
+            { "value": "doutor do coração" },
+            { "value": "pressão alta" },
+            { "value": "cardio" }
+          ]
+        },
+        {
+          "sampleValue": { "value": "ortopedia" },
+          "synonyms": [
+            { "value": "ortopedista" },
+            { "value": "médico de ossos" },
+            { "value": "medico de ossos" },
+            { "value": "ossos" },
+            { "value": "joelho" },
+            { "value": "dor no joelho" },
+            { "value": "coluna" },
+            { "value": "dor nas costas" },
+            { "value": "ombro" },
+            { "value": "traumatologista" }
+          ]
+        },
+        {
+          "sampleValue": { "value": "dermatologia" },
+          "synonyms": [
+            { "value": "dermatologista" },
+            { "value": "médico de pele" },
+            { "value": "medico de pele" },
+            { "value": "pele" },
+            { "value": "mancha na pele" },
+            { "value": "alergia na pele" },
+            { "value": "dermato" }
+          ]
+        },
+        {
+          "sampleValue": { "value": "pediatria" },
+          "synonyms": [
+            { "value": "pediatra" },
+            { "value": "médico de criança" },
+            { "value": "medico de crianca" },
+            { "value": "criança" },
+            { "value": "crianca" },
+            { "value": "infantil" },
+            { "value": "neto" },
+            { "value": "filho" }
+          ]
+        },
+        {
+          "sampleValue": { "value": "ginecologia" },
+          "synonyms": [
+            { "value": "ginecologista" },
+            { "value": "saúde da mulher" },
+            { "value": "saude da mulher" },
+            { "value": "gineco" },
+            { "value": "preventivo" }
+          ]
+        },
+        {
+          "sampleValue": { "value": "oftalmologia" },
+          "synonyms": [
+            { "value": "oftalmologista" },
+            { "value": "médico de vista" },
+            { "value": "medico de vista" },
+            { "value": "vista" },
+            { "value": "olhos" },
+            { "value": "oculista" },
+            { "value": "óculos" },
+            { "value": "catarata" },
+            { "value": "oftalmo" }
+          ]
+        },
+        {
+          "sampleValue": { "value": "clinica geral" },
+          "synonyms": [
+            { "value": "clínica geral" },
+            { "value": "clínico geral" },
+            { "value": "clinico geral" },
+            { "value": "clínico" },
+            { "value": "clinico" },
+            { "value": "médico geral" },
+            { "value": "medico geral" },
+            { "value": "check-up" },
+            { "value": "checkup" },
+            { "value": "consulta de rotina" }
+          ]
+        }
+      ]
+    },
+    {
+      "slotTypeName": "Cidade",
+      "description": "Municípios atendidos na rede simulada do Guia Médico (BA e SP).",
+      "valueSelectionSetting": {
+        "resolutionStrategy": "TOP_RESOLUTION"
+      },
+      "slotTypeValues": [
+        {
+          "sampleValue": { "value": "Salvador" },
+          "synonyms": [
+            { "value": "salvador" },
+            { "value": "capital da bahia" },
+            { "value": "ssa" },
+            { "value": "salvador bahia" },
+            { "value": "salvador ba" }
+          ]
+        },
+        {
+          "sampleValue": { "value": "Lauro de Freitas" },
+          "synonyms": [
+            { "value": "lauro de freitas" },
+            { "value": "lauro" },
+            { "value": "vilas do atlantico" },
+            { "value": "vilas do atlântico" },
+            { "value": "lauro de freitas ba" }
+          ]
+        },
+        {
+          "sampleValue": { "value": "Feira de Santana" },
+          "synonyms": [
+            { "value": "feira de santana" },
+            { "value": "feira" },
+            { "value": "feira ba" },
+            { "value": "feira de santana bahia" }
+          ]
+        },
+        {
+          "sampleValue": { "value": "São Paulo" },
+          "synonyms": [
+            { "value": "sao paulo" },
+            { "value": "são paulo" },
+            { "value": "sp capital" },
+            { "value": "sampa" },
+            { "value": "sao paulo capital" },
+            { "value": "paulista" }
+          ]
+        },
+        {
+          "sampleValue": { "value": "Osasco" },
+          "synonyms": [
+            { "value": "osasco" },
+            { "value": "osasco sp" },
+            { "value": "centro de osasco" }
+          ]
+        },
+        {
+          "sampleValue": { "value": "Carapicuíba" },
+          "synonyms": [
+            { "value": "carapicuiba" },
+            { "value": "carapicuíba" },
+            { "value": "carapicuiba sp" }
+          ]
+        }
+      ]
+    }
+  ]
+}

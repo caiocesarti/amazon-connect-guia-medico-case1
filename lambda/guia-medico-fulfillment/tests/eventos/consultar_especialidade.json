@@ -1,0 +1,33 @@
+{
+  "messageVersion": "1.0",
+  "invocationSource": "FulfillmentCodeHook",
+  "inputMode": "Text",
+  "responseContentType": "text/plain; charset=utf-8",
+  "sessionId": "sessao-teste-001",
+  "inputTranscript": "preciso de um cardiologista",
+  "bot": {
+    "id": "<BOT_ID>",
+    "name": "GuiaMedicoBot",
+    "aliasId": "<BOT_ALIAS_ID>",
+    "localeId": "pt_BR",
+    "version": "1"
+  },
+  "sessionState": {
+    "sessionAttributes": {
+      "gm_canal": "CHAT"
+    },
+    "intent": {
+      "name": "ConsultarEspecialidade",
+      "state": "ReadyForFulfillment",
+      "slots": {
+        "especialidade": {
+          "value": {
+            "originalValue": "cardiologista",
+            "interpretedValue": "cardiologia",
+            "resolvedValues": ["cardiologia"]
+          }
+        }
+      }
+    }
+  }
+}

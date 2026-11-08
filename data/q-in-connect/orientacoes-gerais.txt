@@ -1,0 +1,13 @@
+# Diretrizes Gerais de Atendimento - Guia Médico
+
+## Escopo da Operadora
+- Atendimento humanizado e focado em clareza, especialmente para o público idoso.
+- As consultas de pós-venda podem ser agendadas pelo bot ou consultadas diretamente pelos atendentes N1.
+
+## Casos de Especialidade Não Encontrada na Cidade
+- Caso a cidade do beneficiário não possua a especialidade desejada, verifique a cidade vizinha mais próxima.
+- Exemplo: se não houver especialista em Lauro de Freitas, consulte a disponibilidade em Salvador.
+- Se não houver vaga disponível ou o beneficiário preferir falar com um humano, transfira para a Fila-N1-GuiaMedico.
+
+## Contato de Emergência e Suporte
+- Em situações de urgência ou emergência médica, oriente o beneficiário a procurar o pronto-socorro mais próximo imediatamente ou ligar para o SAMU 192.

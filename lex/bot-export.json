@@ -1,0 +1,324 @@
+{
+  "metadata": {
+    "schemaVersion": "1.0",
+    "ResourceType": "BOT",
+    "aviso": "Export de referência sanitizado para o repositório público (sem IDs ou ARNs reais)."
+  },
+  "bot": {
+    "botName": "GuiaMedicoBot",
+    "description": "Bot omnichannel (Chat + Voz) do Guia Médico — Case 1 Amazon Connect (Escola da Nuvem)",
+    "roleArn": "arn:aws:iam::<ACCOUNT_ID>:role/aws-service-role/lexv2.amazonaws.com/AWSServiceRoleForLexV2Bots_<BOT_ROLE_SUFFIX>",
+    "dataPrivacy": {
+      "childDirected": false
+    },
+    "idleSessionTTLInSeconds": 300,
+    "botLocales": [
+      {
+        "localeId": "pt_BR",
+        "description": "Português do Brasil com foco em acessibilidade para público idoso na voz",
+        "nluConfidenceThreshold": 0.4,
+        "voiceSettings": {
+          "voiceId": "Camila",
+          "engine": "neural"
+        },
+        "slotTypes": [
+          {
+            "slotTypeName": "Especialidade",
+            "valueSelectionSetting": {
+              "resolutionStrategy": "TOP_RESOLUTION"
+            }
+          },
+          {
+            "slotTypeName": "Cidade",
+            "valueSelectionSetting": {
+              "resolutionStrategy": "TOP_RESOLUTION"
+            }
+          }
+        ],
+        "intents": [
+          {
+            "intentName": "ConsultarEspecialidade",
+            "description": "Descobre qual especialidade o beneficiário precisa",
+            "fulfillmentCodeHook": {
+              "enabled": true
+            },
+            "slotPriorities": [
+              { "priority": 1, "slotName": "especialidade" }
+            ],
+            "slots": [
+              {
+                "slotName": "especialidade",
+                "slotTypeName": "Especialidade",
+                "valueElicitationSetting": {
+                  "slotConstraint": "Required",
+                  "promptSpecification": {
+                    "maxRetries": 2,
+                    "messageGroupsList": [
+                      {
+                        "message": {
+                          "plainTextMessage": {
+                            "value": "Qual especialidade médica você procura? Por exemplo: cardiologia, ortopedia ou clínica geral."
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "sampleUtterances": [
+              { "utterance": "preciso de um {especialidade}" },
+              { "utterance": "quero consultar com {especialidade}" },
+              { "utterance": "quero marcar com médico do {especialidade}" },
+              { "utterance": "tem {especialidade} no plano" },
+              { "utterance": "estou procurando {especialidade}" },
+              { "utterance": "estou com dor no {especialidade}" },
+              { "utterance": "preciso passar no médico de {especialidade}" },
+              { "utterance": "quero saber se tem {especialidade}" }
+            ]
+          },
+          {
+            "intentName": "BuscarPorLocalidade",
+            "description": "Lista até 3 profissionais da especialidade na cidade informada",
+            "fulfillmentCodeHook": {
+              "enabled": true
+            },
+            "slotPriorities": [
+              { "priority": 1, "slotName": "especialidade" },
+              { "priority": 2, "slotName": "cidade" }
+            ],
+            "slots": [
+              {
+                "slotName": "especialidade",
+                "slotTypeName": "Especialidade",
+                "valueElicitationSetting": {
+                  "slotConstraint": "Required",
+                  "promptSpecification": {
+                    "maxRetries": 2,
+                    "messageGroupsList": [
+                      {
+                        "message": {
+                          "plainTextMessage": {
+                            "value": "Qual especialidade médica você precisa? Por exemplo, cardiologia ou ortopedia."
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "slotName": "cidade",
+                "slotTypeName": "Cidade",
+                "valueElicitationSetting": {
+                  "slotConstraint": "Required",
+                  "promptSpecification": {
+                    "maxRetries": 2,
+                    "messageGroupsList": [
+                      {
+                        "message": {
+                          "plainTextMessage": {
+                            "value": "Para qual cidade você quer buscar atendimento em {especialidade}?"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "sampleUtterances": [
+              { "utterance": "{especialidade} em {cidade}" },
+              { "utterance": "tem {especialidade} em {cidade}" },
+              { "utterance": "procuro {especialidade} perto de {cidade}" },
+              { "utterance": "quero um médico de {especialidade} na cidade de {cidade}" },
+              { "utterance": "onde tem {especialidade} em {cidade}" },
+              { "utterance": "quais médicos de {especialidade} atendem em {cidade}" },
+              { "utterance": "preciso de {especialidade} em {cidade}" },
+              { "utterance": "buscar médicos em {cidade}" }
+            ]
+          },
+          {
+            "intentName": "AgendarConsulta",
+            "description": "Escolhe profissional, data e horário, pede confirmação explícita e agenda (mock)",
+            "fulfillmentCodeHook": {
+              "enabled": true
+            },
+            "intentConfirmationSetting": {
+              "promptSpecification": {
+                "maxRetries": 2,
+                "messageGroupsList": [
+                  {
+                    "message": {
+                      "plainTextMessage": {
+                        "value": "Vamos confirmar os dados com calma: você confirma o agendamento de {especialidade} em {cidade}, com o profissional {profissional_id}, para o dia {data} às {horario}? Diga sim para confirmar ou não para alterar."
+                      }
+                    }
+                  }
+                ]
+              },
+              "declinationResponse": {
+                "messageGroupsList": [
+                  {
+                    "message": {
+                      "plainTextMessage": {
+                        "value": "Tudo bem, não concluí o agendamento. Se preferir escolher outro horário ou falar com um atendente humano, é só me avisar."
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "slotPriorities": [
+              { "priority": 1, "slotName": "especialidade" },
+              { "priority": 2, "slotName": "cidade" },
+              { "priority": 3, "slotName": "profissional_id" },
+              { "priority": 4, "slotName": "data" },
+              { "priority": 5, "slotName": "horario" }
+            ],
+            "slots": [
+              {
+                "slotName": "especialidade",
+                "slotTypeName": "Especialidade",
+                "valueElicitationSetting": {
+                  "slotConstraint": "Required",
+                  "promptSpecification": {
+                    "maxRetries": 2,
+                    "messageGroupsList": [
+                      {
+                        "message": {
+                          "plainTextMessage": {
+                            "value": "Para qual especialidade será a consulta?"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "slotName": "cidade",
+                "slotTypeName": "Cidade",
+                "valueElicitationSetting": {
+                  "slotConstraint": "Required",
+                  "promptSpecification": {
+                    "maxRetries": 2,
+                    "messageGroupsList": [
+                      {
+                        "message": {
+                          "plainTextMessage": {
+                            "value": "Em qual cidade será o atendimento?"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "slotName": "profissional_id",
+                "slotTypeName": "AMAZON.AlphaNumeric",
+                "valueElicitationSetting": {
+                  "slotConstraint": "Required",
+                  "promptSpecification": {
+                    "maxRetries": 2,
+                    "messageGroupsList": [
+                      {
+                        "message": {
+                          "plainTextMessage": {
+                            "value": "Com qual profissional você prefere agendar? Você pode dizer o código, como esp-001."
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "slotName": "data",
+                "slotTypeName": "AMAZON.Date",
+                "valueElicitationSetting": {
+                  "slotConstraint": "Required",
+                  "promptSpecification": {
+                    "maxRetries": 2,
+                    "messageGroupsList": [
+                      {
+                        "message": {
+                          "plainTextMessage": {
+                            "value": "Para qual dia você gostaria de marcar? Por exemplo, 10 de novembro."
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "slotName": "horario",
+                "slotTypeName": "AMAZON.Time",
+                "valueElicitationSetting": {
+                  "slotConstraint": "Required",
+                  "promptSpecification": {
+                    "maxRetries": 2,
+                    "messageGroupsList": [
+                      {
+                        "message": {
+                          "plainTextMessage": {
+                            "value": "Em qual horário você prefere? Por exemplo, às 09:00."
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "sampleUtterances": [
+              { "utterance": "quero agendar consulta" },
+              { "utterance": "quero marcar consulta de {especialidade} em {cidade}" },
+              { "utterance": "agendar com {profissional_id} no dia {data} às {horario}" },
+              { "utterance": "marcar consulta para {data} às {horario}" },
+              { "utterance": "quero agendar {especialidade} em {cidade} para {data}" },
+              { "utterance": "pode marcar com {profissional_id} às {horario}" }
+            ]
+          },
+          {
+            "intentName": "AtendenteHumano",
+            "description": "Intenção de escape para transbordo imediato ao agente N1",
+            "fulfillmentCodeHook": {
+              "enabled": false
+            },
+            "intentClosingSetting": {
+              "closingResponse": {
+                "messageGroupsList": [
+                  {
+                    "message": {
+                      "plainTextMessage": {
+                        "value": "Claro! Vou transferir você agora para um de nossos atendentes. As informações que você já me passou serão encaminhadas para você não precisar repetir."
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "sampleUtterances": [
+              { "utterance": "quero falar com um atendente" },
+              { "utterance": "falar com uma pessoa" },
+              { "utterance": "atendente humano" },
+              { "utterance": "preciso de ajuda de uma pessoa" },
+              { "utterance": "me transfere para o atendente" },
+              { "utterance": "quero falar com alguém" },
+              { "utterance": "atendente" },
+              { "utterance": "humano" }
+            ]
+          },
+          {
+            "intentName": "FallbackIntent",
+            "parentIntentSignature": "AMAZON.FallbackIntent",
+            "description": "Tratamento de falas não compreendidas"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "SetErrorAttribute",
+  "Metadata": {
+    "entryPointPosition": { "x": 20, "y": 100 },
+    "snapToGrid": false,
+    "ActionMetadata": {
+      "SetErrorAttribute": { "position": { "x": 180, "y": 80 } },
+      "PlayFriendlyErrorMessage": { "position": { "x": 450, "y": 80 } },
+      "DisconnectSafe": { "position": { "x": 720, "y": 80 } }
+    }
+  },
+  "Actions": [
+    {
+      "Identifier": "SetErrorAttribute",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {
+        "Attributes": {
+          "gm_motivo_transbordo": "erro_tecnico",
+          "gm_resumo": "Contingencia acionada via GM-Erro-Generico"
+        }
+      },
+      "Transitions": {
+        "NextAction": "PlayFriendlyErrorMessage",
+        "Errors": [
+          { "ErrorType": "NoMatchingError", "NextAction": "PlayFriendlyErrorMessage" }
+        ]
+      }
+    },
+    {
+      "Identifier": "PlayFriendlyErrorMessage",
+      "Type": "MessageParticipant",
+      "Parameters": {
+        "Text": "Pedimos desculpas, ocorreu uma instabilidade momentânea no sistema. Encaminharemos você para nossa equipe de atendimento ou tente novamente em instantes."
+      },
+      "Transitions": {
+        "NextAction": "DisconnectSafe",
+        "Errors": [
+          { "ErrorType": "NoMatchingError", "NextAction": "DisconnectSafe" }
+        ]
+      }
+    },
+    {
+      "Identifier": "DisconnectSafe",
+      "Type": "DisconnectParticipant",
+      "Parameters": {},
+      "Transitions": {}
+    }
+  ]
+}

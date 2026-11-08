@@ -1,0 +1,227 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "SetVoiceCamilaPtBr",
+  "Metadata": {
+    "entryPointPosition": { "x": 20, "y": 140 },
+    "snapToGrid": false,
+    "ActionMetadata": {
+      "SetVoiceCamilaPtBr": { "position": { "x": 140, "y": 120 } },
+      "SetLanguagePtBr": { "position": { "x": 140, "y": 320 } },
+      "SetInitialChannelAttributes": { "position": { "x": 380, "y": 120 } },
+      "WelcomePromptPrivacyNotice": { "position": { "x": 620, "y": 120 } },
+      "InvokeGuiaMedicoBot": { "position": { "x": 880, "y": 120 } },
+      "ClosingThankYouMessage": { "position": { "x": 1180, "y": 200 } },
+      "SetMotivoPedidoHumano": { "position": { "x": 1180, "y": 380 } },
+      "SetMotivoNaoEntendido": { "position": { "x": 1180, "y": 540 } },
+      "SetMotivoErroTecnico": { "position": { "x": 1180, "y": 700 } },
+      "TransferToTransbordoFlow": { "position": { "x": 1480, "y": 460 } },
+      "TransferToGenericError": { "position": { "x": 1480, "y": 700 } },
+      "DisconnectContact": { "position": { "x": 1760, "y": 200 } }
+    }
+  },
+  "Actions": [
+    {
+      "Identifier": "SetVoiceCamilaPtBr",
+      "Type": "UpdateContactTextToSpeechVoice",
+      "Parameters": {
+        "TextToSpeechVoice": "Camila",
+        "TextToSpeechEngine": "Neural"
+      },
+      "Transitions": {
+        "NextAction": "SetLanguagePtBr",
+        "Errors": [
+          { "ErrorType": "NoMatchingError", "NextAction": "SetLanguagePtBr" }
+        ]
+      }
+    },
+    {
+      "Identifier": "SetLanguagePtBr",
+      "Type": "UpdateContactData",
+      "Parameters": {
+        "LanguageCode": "pt-BR"
+      },
+      "Transitions": {
+        "NextAction": "SetInitialChannelAttributes",
+        "Errors": [
+          { "ErrorType": "NoMatchingError", "NextAction": "SetInitialChannelAttributes" }
+        ]
+      }
+    },
+    {
+      "Identifier": "SetInitialChannelAttributes",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {
+        "Attributes": {
+          "gm_origem": "omnichannel_connect",
+          "gm_fluxo": "GM-Entrada-Principal"
+        }
+      },
+      "Transitions": {
+        "NextAction": "WelcomePromptPrivacyNotice",
+        "Errors": [
+          { "ErrorType": "NoMatchingError", "NextAction": "WelcomePromptPrivacyNotice" }
+        ]
+      }
+    },
+    {
+      "Identifier": "WelcomePromptPrivacyNotice",
+      "Type": "MessageParticipant",
+      "Parameters": {
+        "Text": "Olá! Bem-vindo ao Guia Médico VidaPlena. Aviso importante: este é um ambiente educacional com dados cem por cento simulados."
+      },
+      "Transitions": {
+        "NextAction": "InvokeGuiaMedicoBot",
+        "Errors": [
+          { "ErrorType": "NoMatchingError", "NextAction": "TransferToGenericError" }
+        ]
+      }
+    },
+    {
+      "Identifier": "InvokeGuiaMedicoBot",
+      "Type": "ConnectParticipantWithLexBot",
+      "Parameters": {
+        "Text": "Como posso ajudar? Você pode buscar uma especialidade médica na sua cidade, agendar uma consulta ou pedir para falar com um atendente.",
+        "LexV2Bot": {
+          "AliasArn": "arn:aws:lex:us-east-1:000000000000:bot-alias/BOTID00000/ALIASID000"
+        }
+      },
+      "Transitions": {
+        "NextAction": "SetMotivoNaoEntendido",
+        "Conditions": [
+          {
+            "NextAction": "SetMotivoPedidoHumano",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": ["AtendenteHumano"]
+            }
+          },
+          {
+            "NextAction": "SetMotivoNaoEntendido",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": ["FallbackIntent"]
+            }
+          },
+          {
+            "NextAction": "InvokeGuiaMedicoBot",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": ["ConsultarEspecialidade"]
+            }
+          },
+          {
+            "NextAction": "InvokeGuiaMedicoBot",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": ["BuscarPorLocalidade"]
+            }
+          },
+          {
+            "NextAction": "ClosingThankYouMessage",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": ["AgendarConsulta"]
+            }
+          }
+        ],
+        "Errors": [
+          { "ErrorType": "InputTimeLimitExceeded", "NextAction": "SetMotivoNaoEntendido" },
+          { "ErrorType": "NoMatchingCondition", "NextAction": "SetMotivoNaoEntendido" },
+          { "ErrorType": "NoMatchingError", "NextAction": "SetMotivoErroTecnico" }
+        ]
+      }
+    },
+    {
+      "Identifier": "ClosingThankYouMessage",
+      "Type": "MessageParticipant",
+      "Parameters": {
+        "Text": "Obrigado por utilizar o Guia Médico VidaPlena. Tenha um excelente dia e cuide bem da sua saúde!"
+      },
+      "Transitions": {
+        "NextAction": "DisconnectContact",
+        "Errors": [
+          { "ErrorType": "NoMatchingError", "NextAction": "DisconnectContact" }
+        ]
+      }
+    },
+    {
+      "Identifier": "SetMotivoPedidoHumano",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {
+        "Attributes": {
+          "gm_intencao": "AtendenteHumano",
+          "gm_motivo_transbordo": "pedido_humano"
+        }
+      },
+      "Transitions": {
+        "NextAction": "TransferToTransbordoFlow",
+        "Errors": [
+          { "ErrorType": "NoMatchingError", "NextAction": "TransferToTransbordoFlow" }
+        ]
+      }
+    },
+    {
+      "Identifier": "SetMotivoNaoEntendido",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {
+        "Attributes": {
+          "gm_intencao": "FallbackIntent",
+          "gm_motivo_transbordo": "nao_entendido"
+        }
+      },
+      "Transitions": {
+        "NextAction": "TransferToTransbordoFlow",
+        "Errors": [
+          { "ErrorType": "NoMatchingError", "NextAction": "TransferToTransbordoFlow" }
+        ]
+      }
+    },
+    {
+      "Identifier": "SetMotivoErroTecnico",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {
+        "Attributes": {
+          "gm_motivo_transbordo": "erro_tecnico"
+        }
+      },
+      "Transitions": {
+        "NextAction": "TransferToGenericError",
+        "Errors": [
+          { "ErrorType": "NoMatchingError", "NextAction": "TransferToGenericError" }
+        ]
+      }
+    },
+    {
+      "Identifier": "TransferToTransbordoFlow",
+      "Type": "TransferToFlow",
+      "Parameters": {
+        "ContactFlowId": "arn:aws:connect:us-east-1:000000000000:instance/00000000-0000-0000-0000-000000000000/contact-flow/00000000-0000-0000-0000-000000000000"
+      },
+      "Transitions": {
+        "NextAction": "TransferToGenericError",
+        "Errors": [
+          { "ErrorType": "NoMatchingError", "NextAction": "TransferToGenericError" }
+        ]
+      }
+    },
+    {
+      "Identifier": "TransferToGenericError",
+      "Type": "TransferToFlow",
+      "Parameters": {
+        "ContactFlowId": "arn:aws:connect:us-east-1:000000000000:instance/00000000-0000-0000-0000-000000000000/contact-flow/00000000-0000-0000-0000-000000000000"
+      },
+      "Transitions": {
+        "NextAction": "DisconnectContact",
+        "Errors": [
+          { "ErrorType": "NoMatchingError", "NextAction": "DisconnectContact" }
+        ]
+      }
+    },
+    {
+      "Identifier": "DisconnectContact",
+      "Type": "DisconnectParticipant",
+      "Parameters": {},
+      "Transitions": {}
+    }
+  ]
+}

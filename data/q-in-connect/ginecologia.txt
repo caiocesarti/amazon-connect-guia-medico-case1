@@ -1,0 +1,14 @@
+# Base de Conhecimento Guia Médico - Ginecologia
+
+Este documento reúne os especialistas credenciados em Ginecologia da rede de saúde simulada.
+Informações para consulta rápida e suporte ao atendimento (Amazon Q in Connect):
+
+## Ginecologia em Salvador (BA)
+- Dra. Fernanda Castro Fictícia (CRM-BA 00006): localizado no endereço Av. Professor Magalhães Neto, 1400, Sala 601, Pituba, cidade de Salvador-BA, telefone de contato (71) 90000-0006. Horários disponíveis para agendamento: 2026-11-13 às 09:30, 11:00, 14:00; 2026-11-20 às 10:00, 15:00.
+
+## Ginecologia em São Paulo (SP)
+- Dra. Cristina Nogueira Fictícia (CRM-SP 00021): localizado no endereço Rua Pamplona, 1450, Sala 81, Jardim Paulista, cidade de São Paulo-SP, telefone de contato (11) 90000-0021. Horários disponíveis para agendamento: 2026-11-13 às 09:00, 10:30, 14:00; 2026-11-19 às 11:00, 16:00.
+
+### Instruções para o Atendente / Bot:
+- Se o beneficiário solicitar consulta em Ginecologia para uma cidade não listada acima, oriente que a operadora oferece atendimento por telemedicina ou transborde para a fila de atendimento humano N1.
+- Lembre o beneficiário idoso de anotar o dia, horário e endereço com calma.

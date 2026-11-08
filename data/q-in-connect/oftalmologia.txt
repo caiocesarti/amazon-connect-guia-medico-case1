@@ -1,0 +1,11 @@
+# Base de Conhecimento Guia Médico - Oftalmologia
+
+Este documento reúne os especialistas credenciados em Oftalmologia da rede de saúde simulada.
+Informações para consulta rápida e suporte ao atendimento (Amazon Q in Connect):
+
+## Oftalmologia em São Paulo (SP)
+- Dr. Thiago Barreto Fictício (CRM-SP 00022): localizado no endereço Av. Ibirapuera, 2907, Conjunto 502, Moema, cidade de São Paulo-SP, telefone de contato (11) 90000-0022. Horários disponíveis para agendamento: 2026-11-10 às 08:30, 10:00, 15:00; 2026-11-17 às 13:30, 15:30.
+
+### Instruções para o Atendente / Bot:
+- Se o beneficiário solicitar consulta em Oftalmologia para uma cidade não listada acima, oriente que a operadora oferece atendimento por telemedicina ou transborde para a fila de atendimento humano N1.
+- Lembre o beneficiário idoso de anotar o dia, horário e endereço com calma.

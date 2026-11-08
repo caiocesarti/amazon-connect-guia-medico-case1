@@ -1,0 +1,144 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "EnsureContextAttributesSaved",
+  "Metadata": {
+    "entryPointPosition": { "x": 20, "y": 100 },
+    "snapToGrid": false,
+    "ActionMetadata": {
+      "EnsureContextAttributesSaved": { "position": { "x": 180, "y": 80 } },
+      "SetWorkingQueueN1": { "position": { "x": 430, "y": 80 } },
+      "CheckHoursOfOperation": { "position": { "x": 680, "y": 80 } },
+      "InformTransferWithContext": { "position": { "x": 940, "y": 20 } },
+      "TransferToQueueN1": { "position": { "x": 1200, "y": 20 } },
+      "OutOfHoursMessage": { "position": { "x": 940, "y": 220 } },
+      "QueueFullMessage": { "position": { "x": 1450, "y": 20 } },
+      "FriendlyQueueError": { "position": { "x": 1200, "y": 320 } },
+      "DisconnectOut": { "position": { "x": 1700, "y": 180 } }
+    }
+  },
+  "Actions": [
+    {
+      "Identifier": "EnsureContextAttributesSaved",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {
+        "Attributes": {
+          "gm_fila_destino": "Fila-N1-GuiaMedico"
+        }
+      },
+      "Transitions": {
+        "NextAction": "SetWorkingQueueN1",
+        "Errors": [
+          { "ErrorType": "NoMatchingError", "NextAction": "SetWorkingQueueN1" }
+        ]
+      }
+    },
+    {
+      "Identifier": "SetWorkingQueueN1",
+      "Type": "UpdateContactTargetQueue",
+      "Parameters": {},
+      "Transitions": {
+        "NextAction": "CheckHoursOfOperation",
+        "Errors": [
+          { "ErrorType": "NoMatchingError", "NextAction": "FriendlyQueueError" }
+        ]
+      }
+    },
+    {
+      "Identifier": "CheckHoursOfOperation",
+      "Type": "CheckHoursOfOperation",
+      "Parameters": {},
+      "Transitions": {
+        "NextAction": "InformTransferWithContext",
+        "Conditions": [
+          {
+            "NextAction": "InformTransferWithContext",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": ["True"]
+            }
+          },
+          {
+            "NextAction": "OutOfHoursMessage",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": ["False"]
+            }
+          }
+        ],
+        "Errors": [
+          { "ErrorType": "NoMatchingError", "NextAction": "InformTransferWithContext" }
+        ]
+      }
+    },
+    {
+      "Identifier": "InformTransferWithContext",
+      "Type": "MessageParticipant",
+      "Parameters": {
+        "Text": "Estou transferindo você para um atendente da equipe N1 do Guia Médico. As informações sobre sua busca já foram enviadas ao atendente para você não precisar repetir. Por favor, aguarde um instante."
+      },
+      "Transitions": {
+        "NextAction": "TransferToQueueN1",
+        "Errors": [
+          { "ErrorType": "NoMatchingError", "NextAction": "TransferToQueueN1" }
+        ]
+      }
+    },
+    {
+      "Identifier": "TransferToQueueN1",
+      "Type": "TransferContactToQueue",
+      "Parameters": {},
+      "Transitions": {
+        "NextAction": "FriendlyQueueError",
+        "Errors": [
+          { "ErrorType": "QueueAtCapacity", "NextAction": "QueueFullMessage" },
+          { "ErrorType": "NoMatchingError", "NextAction": "FriendlyQueueError" }
+        ]
+      }
+    },
+    {
+      "Identifier": "OutOfHoursMessage",
+      "Type": "MessageParticipant",
+      "Parameters": {
+        "Text": "No momento nossa equipe de atendimento humano está fora do horário de expediente. Você ainda pode consultar especialistas e agendar pelo nosso assistente virtual vinte e quatro horas."
+      },
+      "Transitions": {
+        "NextAction": "DisconnectOut",
+        "Errors": [
+          { "ErrorType": "NoMatchingError", "NextAction": "DisconnectOut" }
+        ]
+      }
+    },
+    {
+      "Identifier": "QueueFullMessage",
+      "Type": "MessageParticipant",
+      "Parameters": {
+        "Text": "Todos os nossos atendentes estão ocupados neste momento. Por favor, tente novamente em alguns instantes."
+      },
+      "Transitions": {
+        "NextAction": "DisconnectOut",
+        "Errors": [
+          { "ErrorType": "NoMatchingError", "NextAction": "DisconnectOut" }
+        ]
+      }
+    },
+    {
+      "Identifier": "FriendlyQueueError",
+      "Type": "MessageParticipant",
+      "Parameters": {
+        "Text": "Não foi possível completar a transferência para a fila no momento. Por favor, tente novamente em instantes."
+      },
+      "Transitions": {
+        "NextAction": "DisconnectOut",
+        "Errors": [
+          { "ErrorType": "NoMatchingError", "NextAction": "DisconnectOut" }
+        ]
+      }
+    },
+    {
+      "Identifier": "DisconnectOut",
+      "Type": "DisconnectParticipant",
+      "Parameters": {},
+      "Transitions": {}
+    }
+  ]
+}

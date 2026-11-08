@@ -1,0 +1,62 @@
+{
+  "messageVersion": "1.0",
+  "invocationSource": "FulfillmentCodeHook",
+  "inputMode": "Text",
+  "responseContentType": "text/plain; charset=utf-8",
+  "sessionId": "sessao-teste-003",
+  "inputTranscript": "agendar com esp-001 no dia 2026-11-10 as 08:30",
+  "bot": {
+    "id": "<BOT_ID>",
+    "name": "GuiaMedicoBot",
+    "aliasId": "<BOT_ALIAS_ID>",
+    "localeId": "pt_BR",
+    "version": "1"
+  },
+  "sessionState": {
+    "sessionAttributes": {
+      "gm_canal": "CHAT"
+    },
+    "intent": {
+      "name": "AgendarConsulta",
+      "confirmationState": "Confirmed",
+      "state": "ReadyForFulfillment",
+      "slots": {
+        "especialidade": {
+          "value": {
+            "originalValue": "cardiologia",
+            "interpretedValue": "cardiologia",
+            "resolvedValues": ["cardiologia"]
+          }
+        },
+        "cidade": {
+          "value": {
+            "originalValue": "Salvador",
+            "interpretedValue": "Salvador",
+            "resolvedValues": ["Salvador"]
+          }
+        },
+        "profissional_id": {
+          "value": {
+            "originalValue": "esp-001",
+            "interpretedValue": "esp-001",
+            "resolvedValues": ["esp-001"]
+          }
+        },
+        "data": {
+          "value": {
+            "originalValue": "10 de novembro",
+            "interpretedValue": "2026-11-10",
+            "resolvedValues": ["2026-11-10"]
+          }
+        },
+        "horario": {
+          "value": {
+            "originalValue": "08:30",
+            "interpretedValue": "08:30",
+            "resolvedValues": ["08:30"]
+          }
+        }
+      }
+    }
+  }
+}

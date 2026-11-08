@@ -1,0 +1,40 @@
+{
+  "messageVersion": "1.0",
+  "invocationSource": "FulfillmentCodeHook",
+  "inputMode": "Speech",
+  "responseContentType": "text/plain; charset=utf-8",
+  "sessionId": "sessao-teste-002",
+  "inputTranscript": "cardiologista em salvador",
+  "bot": {
+    "id": "<BOT_ID>",
+    "name": "GuiaMedicoBot",
+    "aliasId": "<BOT_ALIAS_ID>",
+    "localeId": "pt_BR",
+    "version": "1"
+  },
+  "sessionState": {
+    "sessionAttributes": {
+      "gm_canal": "VOICE"
+    },
+    "intent": {
+      "name": "BuscarPorLocalidade",
+      "state": "ReadyForFulfillment",
+      "slots": {
+        "especialidade": {
+          "value": {
+            "originalValue": "cardiologista",
+            "interpretedValue": "cardiologia",
+            "resolvedValues": ["cardiologia"]
+          }
+        },
+        "cidade": {
+          "value": {
+            "originalValue": "salvador",
+            "interpretedValue": "Salvador",
+            "resolvedValues": ["Salvador"]
+          }
+        }
+      }
+    }
+  }
+}
