@@ -145,3 +145,59 @@ A arquitetura incorpora uma camada de defesa em profundidade implementada no mó
 - [x] Verificação de horário de funcionamento (`CheckHoursOfOperation`) e fila N1 configurados no fluxo de transbordo.
 - [x] Nenhum ID real ou ARN presente nos arquivos versionados do repositório.
 - [x] Passo a passo completo de console documentado em `docs/02-passo-a-passo.md`.
+
+
+---
+
+## 8. Evolução para Produção Real (Enterprise) — Arquitetura Desacoplada
+
+Para o escopo educacional e de homologação do **Case 1**, a função AWS Lambda foi arquitetada propositalmente como um **"Monólito Serverless Enxuto"** (~800 linhas, **25 KB compactada**, zero dependências externas, cold start de ~40 ms e execução em ~3 ms). Esse desenho garante confiabilidade máxima, ausência de falhas de deploy em contêineres e custo zero no AWS Free Tier.
+
+Contudo, ao transportar essa solução para uma operadora de saúde em **larga escala corporativa** (centenas de milhares de beneficiários e dezenas de milhares de médicos credenciados), a arquitetura seria **desacoplada em microsserviços orientados a eventos**:
+
+```text
+                              ┌─────────────────────────┐
+                              │   Amazon Lex V2 / IVR   │
+                              └────────────┬────────────┘
+                                           │
+                                           ▼
+                            ┌─────────────────────────────┐
+                            │   Lambda: Router / Adapter  │  (Validação de Schema & Sanitização)
+                            └──────┬───────────────┬──────┘
+                                   │               │
+              ┌────────────────────┘               └───────────────────┐
+              ▼                                                        ▼
+       ┌──────────────────────────────┐              ┌───────────────────────────────────┐
+       │ Lambda: Busca Especialistas  │              │ Lambda: Agendamento & Reserva     │
+       └──────────────┬───────────────┘              └─────────────────┬─────────────────┘
+                      │                                                │
+                      ▼                                                ▼
+       ┌──────────────────────────────┐              ┌───────────────────────────────────┐
+       │  Amazon OpenSearch Service   │              │  Barramento / ERP Hospitalar      │
+       │  (Fuzzy search, geolocaliz.) │              │  (Tasy, MV Soul, HL7 / FHIR)      │
+       │      + DynamoDB (GSI)        │              │  Controle de Concorrência (Lock)  │
+       └──────────────────────────────┘              └───────────────────────────────────┘
+```
+
+### Principais Pilares da Transição Enterprise:
+
+1. **Separação de Responsabilidades (Clean Architecture):**
+   * **Adapter / Controller:** Uma Lambda leve dedicada a converter eventos do Lex V2/Connect e retornar o schema esperado.
+   * **Single-Purpose Lambdas:** Separação física entre a lógica de *Busca de Rede* e o motor de *Agendamento*, permitindo escalabilidade, deploy e alocação de memória independentes.
+
+2. **Camada de Dados & Busca Semântica (Adeus ao JSON local):**
+   * **Amazon DynamoDB:** Armazenamento dos profissionais com chaves de partição e índices secundários globais (GSI) por `Cidade` e `Especialidade`, garantindo latência de leitura inferior a 5 ms.
+   * **Amazon OpenSearch Service:** Indexação da rede para busca fonética e difusa (*fuzzy search*) de sinônimos populares (*"médico de vista"*, *"oftalmo"*, *"médico de osso"*) e ordenação por proximidade geográfica (raio de distância por CEP/geolocalização).
+
+3. **Integração com ERP Hospitalar & Concorrência de Agenda (HIS):**
+   * Conexão transacional direta com sistemas legados hospitalares (ex.: **Tasy, MV Soul, Pixeon, Epic**) sob os padrões **HL7 / FHIR**.
+   * Implementação de **trava otimista (optimistic locking)** de agenda para evitar *double booking* (duas pessoas confirmando a mesma vaga simultaneamente).
+   * Notificação assíncrona pós-agendamento via **Amazon EventBridge** / **Amazon SQS** disparando SMS e WhatsApp (Amazon Pinpoint) com lembrete 24h antes.
+
+4. **Guardrails Clínicos Nativos com IA Generativa & LGPD:**
+   * Migração das regras regex locais para o **Amazon Bedrock Guardrails** e **Amazon Comprehend Medical**, realizando mascaramento de dados sensíveis de saúde (PII/PHI) e detecção contextual de sintomas graves em conformidade estrita com LGPD e HIPAA.
+
+5. **Observabilidade Corporativa (AWS Lambda Powertools):**
+   * **Tracer:** Rastreamento distribuído de ponta a ponta com **AWS X-Ray** para auditoria de latência entre cada salto de rede.
+   * **Logger:** Logs estruturados em formato JSON padronizado com correlação de `contactId` no **Amazon CloudWatch Logs**.
+   * **Metrics:** Emissão de KPIs de negócio em tempo real (ex.: `TaxaConversaoAutoatendimento`, `EspecialidadeSemVaga`).
