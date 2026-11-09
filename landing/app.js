@@ -206,7 +206,7 @@
 
   function acionarWidgetConnectOuPreview(mensagemInicial) {
     const connectLauncher = document.querySelector(
-      '[id^="amazon-connect-chat-widget"] button, .amazon-connect-chat-launcher, iframe[title*="Amazon Connect"]'
+      '#amazon-connect-open-widget-button, button[id*="amazon-connect-open"], [id^="amazon-connect-chat-widget"] button, .amazon-connect-chat-launcher, iframe[title*="Amazon Connect"]'
     );
     if (connectLauncher && typeof connectLauncher.click === 'function') {
       connectLauncher.click();

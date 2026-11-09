@@ -1496,37 +1496,10 @@ html[data-theme="dark"] .btn-primary {
    colapsos de SVG por porcentagem cíclica em containers flexíveis.
    ----------------------------------------------------------------------------- */
 
-/* 1. Botão Fallback Local (.chat-fab) */
-.chat-fab {
-  position: fixed;
-  bottom: 1.5rem;
-  right: 1.5rem;
-  z-index: 950;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  background-color: var(--bg-forest);
-  color: #ffffff;
-  border: 2px solid rgba(52, 211, 153, 0.45);
-  border-radius: 999px;
-  padding: 0.7rem 1.35rem 0.7rem 0.85rem;
-  font-family: var(--font-sans);
-  cursor: pointer;
-  animation: modernChatPulse 2.4s infinite cubic-bezier(0.4, 0, 0.6, 1),
-             modernFloat 3.2s ease-in-out infinite !important;
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, background-color 0.2s ease !important;
-}
-
-.chat-fab[hidden] {
+/* 1. Botão Fallback Local (.chat-fab / #floating-chat-btn) - Desativado para usar exclusivamente o botão oficial menor do Connect */
+.chat-fab,
+#floating-chat-btn {
   display: none !important;
-}
-
-.chat-fab:hover {
-  transform: scale(1.08) translateY(-4px) !important;
-  animation-play-state: paused !important;
-  background-color: #114c3c;
-  box-shadow: 0 0 0 6px rgba(52, 211, 153, 0.4),
-              0 20px 42px rgba(7, 34, 27, 0.52) !important;
 }
 
 /* 2. Botão Oficial do Amazon Connect (#amazon-connect-open-widget-button) - DESKTOP */
