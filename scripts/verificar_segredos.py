@@ -20,7 +20,7 @@ EXCLUDE_DIRS = {
 }
 
 EXCLUDE_EXTS = {
-    ".png", ".jpg", ".jpeg", ".gif", ".ico", ".pdf"
+    ".png", ".jpg", ".jpeg", ".gif", ".ico", ".pdf", ".webp", ".svg", ".zip"
 }
 
 EXCLUDE_FILES = {

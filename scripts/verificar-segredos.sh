@@ -37,6 +37,9 @@ EXCLUDE_ARGS=(
   --exclude="*.gif"
   --exclude="*.ico"
   --exclude="*.pdf"
+  --exclude="*.webp"
+  --exclude="*.svg"
+  --exclude="*.zip"
 )
 
 echo "=================================================================="
