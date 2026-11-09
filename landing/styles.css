@@ -246,6 +246,20 @@ body {
   flex-shrink: 0;
 }
 
+.brand-logo-img {
+  height: 42px;
+  width: auto;
+  max-width: 200px;
+  object-fit: contain;
+  display: block;
+  mix-blend-mode: multiply;
+}
+
+html[data-theme="dark"] .brand-logo-img {
+  filter: brightness(0) invert(1);
+  mix-blend-mode: screen;
+}
+
 .brand-mark {
   width: 42px;
   height: 42px;
