@@ -1382,6 +1382,27 @@ html[data-theme="dark"] .btn-primary {
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
+.footer-brand-link {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.footer-logo-img {
+  height: 42px;
+  width: auto;
+  max-width: 200px;
+  object-fit: contain;
+  display: block;
+  filter: brightness(0) invert(1);
+  opacity: 0.95;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.footer-logo-img:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
 .footer-desc {
   margin-top: 0.75rem;
   font-size: 0.9rem;
@@ -1787,6 +1808,11 @@ html[data-theme="dark"] .chat-bubble.user {
   .faq-layout,
   .footer-grid {
     grid-template-columns: 1fr;
+  }
+
+  .footer-logo-img {
+    height: 34px;
+    max-width: 160px;
   }
 
   .bento-span-7,
