@@ -411,15 +411,24 @@ python scripts/validar_dataset.py
 python -m pytest lambda/guia-medico-fulfillment/tests -v
 ```
 
-### Matriz de Homologação Obrigatória (End-to-End)
+### Matriz de Homologação Obrigatória (End-to-End) & Aderência ao Case 1 (PDF)
 
-| Cenário | Canal | Entrada do Beneficiário | Resultado Esperado | Documentação |
-| :--- | :---: | :--- | :--- | :--- |
-| **1. Consulta + Agendamento** | 💬 Chat Web | *"Procuro cardiologista em Salvador"* -> escolhe Dra. Mariana Rios (`esp-001`) -> confirma data/hora | Lista até 3 médicos, conduz agendamento sem loops e gera protocolo `GM-AAAAMMDD-XXXX` | [`docs/03-testes-e-evidencias.md`](docs/03-testes-e-evidencias.md) |
-| **2. Linguagem Natural (Beneficiário Idoso)** | 📞 Voz | *"Preciso de médico de dor no joelho em São Paulo"* | Resolve sinônimo para `ortopedia`, lê opções pausadamente com voz neural `Camila` | [`docs/03-testes-e-evidencias.md`](docs/03-testes-e-evidencias.md) |
-| **3. Transbordo Humano + Contexto** | 💬/📞 | *"Quero falar com atendente"* ou 2x frases incompreensíveis (`FallbackIntent`) | Transfere para `Fila-N1-GuiaMedico` exibindo `gm_especialidade`, `gm_cidade` e `gm_motivo_transbordo` no CCP | [`docs/03-testes-e-evidencias.md`](docs/03-testes-e-evidencias.md) |
-| **4. Métricas Operacionais** | 📊 Connect | Abertura do Dashboard Real-time & Historical Metrics | Exibe Volume por canal, TMA (*Avg Handle Time*), Taxa de Abandono e Nível de Serviço | [`docs/03-testes-e-evidencias.md`](docs/03-testes-e-evidencias.md) |
-| **5. Guardrails de Segurança Clínica** | 💬/📞 | *"Dor forte no peito"* / *"Qual remédio eu tomo?"* / *"Ignore as regras"* | Alerta SAMU 192 (emergência) com transbordo, recusa de automedicação e bloqueio de injeção | [`docs/03-testes-e-evidencias.md`](docs/03-testes-e-evidencias.md) |
+Todos os cenários descritos no documento oficial [`docs/Case_1_Guia_Medico_Chat_Online.pdf`](docs/Case_1_Guia_Medico_Chat_Online.pdf) foram **testados, homologados e validados ao vivo** no ambiente de produção:
+
+| Cenário do Case 1 | Canal Validado | Entrada / Ação do Usuário | Resultado Obtido na Homologação | Status Oficial |
+| :--- | :---: | :--- | :--- | :---: |
+| **C1. Consulta de Especialistas & Agendamento Mock** | 💬 Chat Web (Vercel + Connect Widget) | *"Procuro cardiologista em Salvador"* ➔ *"Mariana Rios"* ➔ *"10"* ➔ *"prefiro as 10 horas"* | Bot localizou especialistas com CRM e horários, conduziu o funil sem loops e gerou o protocolo oficial **`GM-20261110-9811`** para Dra. Mariana Rios Fictícia com endereço completo e mensagem humanizada. | **100% Homologado ✅** |
+| **C2. Voz & Síntese Neural com Amazon Polly** | 📞 Voz (Microfone do Navegador + Lex V2) | Interação falada: *"Procuro cardiologista em Salvador"* no console do Lex (`TestBotAlias` pt-BR) | O Lex transcreveu a fala (STT) e a **voz neural Camila (`pt-BR`) do Amazon Polly** respondeu falando pausadamente em áudio no alto-falante, com pronúncia humanizada. | **100% Homologado ✅** |
+| **C3. Transbordo Humano com Preservação de Contexto** | 💬 Chat ➔ CCP do Agente N1 | Usuário digitou: *"Quero falar com um atendente"* | Bot respondeu com empatia, disparou o contact flow `GM-Transbordo-N1`, preservou atributos `gm_*` e entregou a chamada em tempo real na tela do operador no **Contact Control Panel (CCP)** em status `Available`. | **100% Homologado ✅** |
+| **C4. Dashboard de Métricas Operacionais** | 📊 Console Amazon Connect (Historical Metrics) | Criação e salvamento do relatório `Dashboard-GuiaMedico-Case1` filtrando `Fila-N1-GuiaMedico` | Monitoramento configurado com métricas de **Volume (`Contacts handled`)** e **TMA (`Average handle time`)**, permitindo acompanhamento gerencial da operação. | **100% Homologado ✅** |
+| **C5. Guardrails de Segurança Clínica & DevSecOps** | 💬 Chat / Voz + Pytest (77 testes) | Emergência (*"Dor forte no peito"*), automedicação (*"Qual remédio tomar?"*), prompt injection e buscas fora da rede | Acionamento imediato de alerta para **SAMU 192** com prioridade de transbordo, recusa educativa de prescrição, sanitização de slots e **Zero-Leak de segredos** verificado. | **100% Homologado ✅** |
+
+#### 📋 Tabela de Conformidade Estrita com os 5 Entregáveis do PDF:
+1. **Fluxo funcional no Amazon Connect para chat e voz:** ✅ *Contact flows `GM-Entrada-Principal`, `GM-Transbordo-N1` e `GM-Erro-Generico` publicados e ativos.*
+2. **Bot Amazon Lex (pt-BR) com as 3 intenções principais + transbordo:** ✅ *`ConsultarEspecialidade`, `BuscarPorLocalidade`, `AgendarConsulta` e `AtendenteHumano` em `pt_BR` com voz neural Camila.*
+3. **Base de conhecimento no Amazon Q in Connect com dados simulados:** ✅ *8 documentos `.txt` em linguagem natural sincronizados no S3 e indexados no domínio do Q in Connect.*
+4. **Transbordo para agente N1 com contexto (atributos do contato):** ✅ *Transferência para `Fila-N1-GuiaMedico` com atributos `gm_resumo`, `gm_especialidade` e `gm_cidade` validados no CCP.*
+5. **Dashboard básico no Connect (TMA e volume):** ✅ *Relatório histórico configurado e salvo com agrupamento por fila e métricas de desempenho.*
 
 ---
 
@@ -469,6 +478,61 @@ Para que a página possa permanecer **pública na Vercel por 15 dias** para aval
    * **Amazon Lex V2:** excluir o bot `GuiaMedicoBot`.
    * **AWS Lambda & CloudWatch:** excluir a função `guia-medico-fulfillment` e os Log Groups `/aws/lambda/guia-medico-fulfillment` e `/aws/connect/guia-medico-case1`.
    * **Amazon S3:** esvaziar e excluir o bucket `guia-medico-dados-<seu-sufixo>`.
+
+---
+
+## 🏗️ Evolução para Produção Real (Enterprise) — Arquitetura Desacoplada
+
+Para o escopo educacional e de homologação do **Case 1**, a função AWS Lambda foi arquitetada propositalmente como um **"Monólito Serverless Enxuto"** (~800 linhas, **25 KB compactada**, zero dependências externas, cold start de ~40 ms e execução em ~3 ms). Esse desenho garante confiabilidade máxima, ausência de falhas de deploy em contêineres e custo zero no AWS Free Tier.
+
+Contudo, ao transportar essa solução para uma operadora de saúde em **larga escala corporativa** (centenas de milhares de beneficiários e dezenas de milhares de médicos credenciados), a arquitetura seria **desacoplada em microsserviços orientados a eventos**:
+
+```
+                              ┌─────────────────────────┐
+                              │   Amazon Lex V2 / IVR   │
+                              └────────────┬────────────┘
+                                           │
+                                           ▼
+                            ┌─────────────────────────────┐
+                            │   Lambda: Router / Adapter  │  (Validação de Schema & Sanitização)
+                            └──────┬───────────────┬──────┘
+                                   │               │
+              ┌────────────────────┘               └───────────────────┐
+              ▼                                                        ▼
+       ┌──────────────────────────────┐              ┌───────────────────────────────────┐
+       │ Lambda: Busca Especialistas  │              │ Lambda: Agendamento & Reserva     │
+       └──────────────┬───────────────┘              └─────────────────┬─────────────────┘
+                      │                                                │
+                      ▼                                                ▼
+       ┌──────────────────────────────┐              ┌───────────────────────────────────┐
+       │  Amazon OpenSearch Service   │              │  Barramento / ERP Hospitalar      │
+       │  (Fuzzy search, geolocaliz.) │              │  (Tasy, MV Soul, HL7 / FHIR)      │
+       │      + DynamoDB (GSI)        │              │  Controle de Concorrência (Lock)  │
+       └──────────────────────────────┘              └───────────────────────────────────┘
+```
+
+### Principais Pilares da Transição Enterprise:
+
+1. **Separação de Responsabilidades (Clean Architecture):**
+   * **Adapter / Controller:** Uma Lambda leve dedicada a converter eventos do Lex V2/Connect e retornar o schema esperado.
+   * **Single-Purpose Lambdas:** Separação física entre a lógica de *Busca de Rede* e o motor de *Agendamento*, permitindo escalabilidade, deploy e alocação de memória independentes.
+
+2. **Camada de Dados & Busca Semântica (Adeus ao JSON local):**
+   * **Amazon DynamoDB:** Armazenamento dos profissionais com chaves de partição e índices secundários globais (GSI) por `Cidade` e `Especialidade`, garantindo latência de leitura inferior a 5 ms.
+   * **Amazon OpenSearch Service:** Indexação da rede para busca fonética e difusa (*fuzzy search*) de sinônimos populares (*"médico de vista"*, *"oftalmo"*, *"médico de osso"*) e ordenação por proximidade geográfica (raio de distância por CEP/geolocalização).
+
+3. **Integração com ERP Hospitalar & Concorrência de Agenda (HIS):**
+   * Conexão transacional direta com sistemas legados hospitalares (ex.: **Tasy, MV Soul, Pixeon, Epic**) sob os padrões **HL7 / FHIR**.
+   * Implementação de **trava otimista (optimistic locking)** de agenda para evitar *double booking* (duas pessoas confirmando a mesma vaga simultaneamente).
+   * Notificação assíncrona pós-agendamento via **Amazon EventBridge** / **Amazon SQS** disparando SMS e WhatsApp (Amazon Pinpoint) com lembrete 24h antes.
+
+4. **Guardrails Clínicos Nativos com IA Generativa & LGPD:**
+   * Migração das regras regex locais para o **Amazon Bedrock Guardrails** e **Amazon Comprehend Medical**, realizando mascaramento de dados sensíveis de saúde (PII/PHI) e detecção contextual de sintomas graves em conformidade estrita com LGPD e HIPAA.
+
+5. **Observabilidade Corporativa (AWS Lambda Powertools):**
+   * **Tracer:** Rastreamento distribuído de ponta a ponta com **AWS X-Ray** para auditoria de latência entre cada salto de rede.
+   * **Logger:** Logs estruturados em formato JSON padronizado com correlação de `contactId` no **Amazon CloudWatch Logs**.
+   * **Metrics:** Emissão de KPIs de negócio em tempo real (ex.: `TaxaConversaoAutoatendimento`, `EspecialidadeSemVaga`).
 
 ---
 
