@@ -207,7 +207,7 @@
       "Identifier": "QueueFullMessage",
       "Type": "MessageParticipant",
       "Parameters": {
-        "Text": "Todos os nossos atendentes estão ocupados neste momento. Por favor, tente novamente em alguns instantes."
+        "Text": "Todos os nossos atendentes estão ocupados no momento. Para sua segurança, se você estiver com sintomas de urgência ou emergência médica, ligue imediatamente para o SAMU no 192 ou procure o Pronto-Socorro mais próximo. Cuide-se bem!"
       },
       "Transitions": {
         "NextAction": "DisconnectOut",
@@ -223,7 +223,7 @@
       "Identifier": "FriendlyQueueError",
       "Type": "MessageParticipant",
       "Parameters": {
-        "Text": "Não foi possível completar a transferência para a fila no momento. Por favor, tente novamente em instantes."
+        "Text": "Nossa equipe de atendimento humano está temporariamente indisponível. Para sua segurança, se você estiver com sintomas de urgência ou emergência médica, ligue imediatamente para o SAMU no 192 ou dirija-se ao Pronto-Socorro mais próximo. Desejamos uma pronta recuperação!"
       },
       "Transitions": {
         "NextAction": "DisconnectOut",

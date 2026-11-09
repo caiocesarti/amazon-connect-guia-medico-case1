@@ -620,7 +620,7 @@ def lambda_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]
         dataset = carregar_dataset()
 
         # Guardrail 1: Emergência Médica / Risco de Vida (SAMU 192)
-        alerta_emergencia = verificar_emergencia(texto)
+        alerta_emergencia = verificar_emergencia(texto, canal=canal)
         if alerta_emergencia:
             session_attrs["gm_resumo"] = "Emergência médica relatada pelo beneficiário; orientado SAMU 192 e transferido para N1."
             session_attrs["gm_motivo_transbordo"] = "emergencia_medica"

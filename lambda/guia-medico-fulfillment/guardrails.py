@@ -42,19 +42,30 @@ REGEX_EMERGENCIA = re.compile(
 )
 
 MENSAGEM_EMERGENCIA = (
-    "Atenção: se você ou alguém próximo está apresentando sintomas graves como dor forte no peito, "
-    "falta de ar, suspeita de infarto, AVC ou desmaio, ligue imediatamente para o SAMU no 192 ou "
-    "dirija-se ao Pronto-Socorro mais próximo. Este canal é exclusivo para agendamento de consultas "
-    "ambulatoriais e não realiza atendimento de emergência. Estou transferindo você para nossa equipe humana de apoio."
+    "🚨 ATENÇÃO: Sua saúde e sua vida são nossa prioridade máxima absoluta!\n\n"
+    "Identificamos relato de sintomas graves que necessitam de atendimento presencial imediato. "
+    "Por favor, siga estas orientações de segurança agora:\n\n"
+    "1. Ligue imediatamente para o SAMU no 192 ou Bombeiros no 193. Se estiver no celular, clique para discar: tel:192\n"
+    "2. Se estiver sozinho(a), destranque a porta da frente para facilitar a entrada da equipe de socorro e avise um vizinho ou familiar.\n"
+    "3. Sente-se ou deite-se de forma confortável, afrouxe roupas apertadas e respire com calma enquanto o socorro chega.\n\n"
+    "Este canal é exclusivo para agendamento de consultas ambulatoriais e não realiza atendimento de emergência. "
+    "Dirija-se ao Pronto-Socorro mais próximo. Estamos mantendo este histórico visível na sua tela e transferindo você para nossa equipe humana de apoio."
+)
+
+MENSAGEM_EMERGENCIA_VOZ = (
+    "Atenção: sua saúde e sua vida são nossa prioridade máxima absoluta. "
+    "Identificamos relato de sintomas graves. Por favor, ligue imediatamente para o SAMU no 192 ou dirija-se ao Pronto-Socorro mais próximo. "
+    "Se estiver sozinho, destranque a porta da frente e avise alguém próximo. "
+    "Sente-se confortavelmente e respire com calma. Estou transferindo você para a nossa equipe humana de apoio."
 )
 
 
-def verificar_emergencia(texto: str | None) -> str | None:
+def verificar_emergencia(texto: str | None, canal: str = "CHAT") -> str | None:
     txt = normalizar(texto)
     if not txt:
         return None
     if REGEX_EMERGENCIA.search(txt):
-        return MENSAGEM_EMERGENCIA
+        return MENSAGEM_EMERGENCIA_VOZ if canal == "VOICE" else MENSAGEM_EMERGENCIA
     return None
 
 
