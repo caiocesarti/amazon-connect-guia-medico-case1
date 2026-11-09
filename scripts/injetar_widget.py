@@ -47,6 +47,13 @@ def gerar_codigo_loader_finops(snippet_original: str, limite_mensagens: int = 30
     # Dentro do wrapper com 'use strict' isso gera ReferenceError e o widget não carrega.
     corpo_js = re.sub(r"(?<![\w$.])s\s*=\s*d\.createElement", "var s=d.createElement", corpo_js)
 
+    # Garante que o nome do usuário seja exibido como 'Beneficiário' em vez do padrão em inglês 'Customer' da AWS
+    if "customerDisplayName" not in corpo_js:
+        corpo_js += """
+  amazon_connect('customerDisplayName', function(callback) {
+    callback('Beneficiário');
+  });"""
+
     return f"""/* ==========================================================================
    PROTEÇÃO FINOPS & ANTI-BOT (LIMITE DE {limite_mensagens} MENSAGENS POR VISITANTE)
    Arquivo externo para compatibilidade total com CSP estrito (Grade A+ sem unsafe-inline).

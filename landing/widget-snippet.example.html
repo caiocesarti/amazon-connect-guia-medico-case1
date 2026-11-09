@@ -33,6 +33,11 @@
     'text/markdown'
   ]);
 
+  /* Define o nome de exibição do cliente no chat e no CCP do atendente */
+  amazon_connect('customerDisplayName', function(callback) {
+    callback('Beneficiário');
+  });
+
   /* Envia atributo de contexto informando que o contato veio da Landing Page */
   amazon_connect('customChatInitiateAttributes', {
     gm_origem: 'landing',

@@ -187,6 +187,32 @@ def test_chat_nova_busca_no_meio_do_agendamento():
     assert _acao(r2)["slotToElicit"] == "profissional_id"
 
 
+def test_chat_troca_cidade_no_meio_do_agendamento_mantendo_intent_lex():
+    """
+    Testa a recuperação em tempo real quando o usuário troca de cidade no meio do agendamento
+    ('Quais médicos atendem em São Paulo?'), mesmo quando o Lex mantém intent='AgendarConsulta'
+    e slot='profissional_id' preenchido com a pergunta do usuário.
+    """
+    r1, _ = busca_inicial()
+    # Lex envia 'AgendarConsulta' porque o bot estava elicitando o slot 'profissional_id'
+    r2, m2 = turno(
+        r1,
+        "Quais médicos atendem em São Paulo?",
+        intent="AgendarConsulta",
+        slots_lex={"profissional_id": _slot("Quais médicos atendem em São Paulo?")}
+    )
+    assert "Dr. Alexandre Guimarães Fictício" in m2
+    assert "Dra. Renata Vasconcelos Fictícia" in m2
+    assert _acao(r2)["slotToElicit"] == "profissional_id"
+    assert r2["sessionState"]["sessionAttributes"]["gm_cidade"] == "São Paulo"
+    assert r2["sessionState"]["sessionAttributes"]["gm_tentativas_etapa"] == "0"
+
+    # Seleciona o primeiro médico de São Paulo
+    r3, m3 = turno(r2, "1")
+    assert _acao(r3)["slotToElicit"] == "data", m3
+    assert r3["sessionState"]["sessionAttributes"]["gm_profissional_id"] == "esp-016"
+
+
 # ------------------------------------------------------------------------------------------------
 # VOZ (Beneficiário Idoso)
 # ------------------------------------------------------------------------------------------------

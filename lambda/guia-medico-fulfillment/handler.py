@@ -494,19 +494,83 @@ def conduzir_fluxo_agendamento(
     )
 
 
-def _eh_nova_busca(intent_name: str, slots: dict[str, Any], session_attrs: dict[str, str], texto: str,
-                   dataset: dict[str, Any]) -> bool:
-    """Durante o agendamento, só considera nova busca se o usuário trocar especialidade ou cidade."""
-    if intent_name not in ("ConsultarEspecialidade", "BuscarPorLocalidade"):
-        return False
-    nova_esp = extrair_valor_slot(slots, "especialidade") or detectar_especialidade_texto(texto, dataset)
-    nova_cid = extrair_valor_slot(slots, "cidade") or detectar_cidade_texto(texto, dataset)
+PADRAO_TERMOS_NOVA_BUSCA = re.compile(
+    r"\b(quais|qual|listar|ver|outr[oa]s?|procurar|pesquisar|buscar|tem|atende|atendem|consultar|"
+    r"m[eé]dic[oa]s?|doutor[a]?s?|especialistas?|trocar|mudar|outra cidade|outro m[eé]dico|recome[cç]ar|reiniciar)\b",
+    re.IGNORECASE,
+)
+
+
+def _eh_nova_busca(
+    intent_name: str,
+    slots: dict[str, Any],
+    session_attrs: dict[str, str],
+    texto: str,
+    dataset: dict[str, Any],
+) -> bool:
+    """
+    Detecta se o usuário está solicitando uma nova busca, trocando cidade/especialidade,
+    ou querendo ver médicos/especialistas de outro local, mesmo no meio do fluxo de agendamento.
+    """
+    etapa = session_attrs.get("gm_etapa")
     esp_sessao = session_attrs.get("gm_especialidade")
     cid_sessao = session_attrs.get("gm_cidade")
-    if nova_esp and esp_sessao and normalizar_especialidade(nova_esp) != esp_sessao:
+
+    # Se estiver escolhendo médico e o usuário escolheu um dos médicos da lista atual, NÃO é nova busca
+    if etapa == "medico":
+        opcoes = [x for x in session_attrs.get("gm_opcoes_recentes", "").split(",") if x]
+        if escolher_por_ordem(texto, opcoes, aceitar_numero_solto=True):
+            return False
+        if localizar_profissional(dataset, texto, esp_sessao, cid_sessao):
+            return False
+
+    # Se estiver escolhendo data e o usuário informou uma data válida da agenda do médico, NÃO é nova busca
+    if etapa == "data":
+        prof_obj = localizar_profissional(dataset, session_attrs.get("gm_profissional_id"))
+        if prof_obj:
+            datas = [d["data"] for d in prof_obj.get("disponibilidade", []) if d.get("data")]
+            if resolver_data_disponivel(texto, datas, etapa_data=True):
+                return False
+
+    # Se estiver escolhendo horário e o usuário informou horário válido, NÃO é nova busca
+    if etapa == "horario":
+        prof_obj = localizar_profissional(dataset, session_attrs.get("gm_profissional_id"))
+        data_sel = session_attrs.get("gm_data")
+        if prof_obj and data_sel:
+            bloco = next((d for d in prof_obj.get("disponibilidade", []) if d.get("data") == data_sel), {})
+            if resolver_horario_disponivel(texto, bloco.get("horarios", []), etapa_horario=True):
+                return False
+
+    if intent_name in ("ConsultarEspecialidade", "BuscarPorLocalidade"):
         return True
-    if nova_cid and cid_sessao and normalizar_cidade(nova_cid) != normalizar_cidade(cid_sessao):
+
+    nova_esp = extrair_valor_slot(slots, "especialidade") or detectar_especialidade_texto(texto, dataset)
+    nova_cid = (
+        extrair_valor_slot(slots, "cidade")
+        or detectar_cidade_texto(texto, dataset)
+        or detectar_cidade_fora_rede(texto)
+    )
+
+    # 1. Troca de especialidade (se já tínhamos especialidade definida)
+    if nova_esp and esp_sessao and normalizar_especialidade(nova_esp) != normalizar_especialidade(esp_sessao):
         return True
+
+    # 2. Troca de cidade (se já tínhamos cidade definida e etapa não é de perguntar cidade)
+    if nova_cid and cid_sessao and etapa != "cidade":
+        if normalizar_cidade(nova_cid) != normalizar_cidade(cid_sessao):
+            return True
+
+    # 3. Termos explícitos de busca ou mudança de contexto
+    if PADRAO_TERMOS_NOVA_BUSCA.search(texto or ""):
+        if nova_cid or nova_esp:
+            return True
+        if re.search(
+            r"\b(outra cidade|trocar|mudar|recome[cç]ar|reiniciar|outr[oa]s? m[eé]dic[oa]s?)\b",
+            texto or "",
+            re.IGNORECASE,
+        ):
+            return True
+
     return False
 
 
@@ -589,7 +653,10 @@ def lambda_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]
         # Guardrail 5: Cidade fora da cobertura simulada
         cid_fora = detectar_cidade_fora_rede(texto)
         cid_dentro = detectar_cidade_texto(texto, dataset)
-        if cid_fora and not cid_dentro and session_attrs.get("gm_etapa") not in ("medico", "data", "horario"):
+        if cid_fora and not cid_dentro and (
+            session_attrs.get("gm_etapa") not in ("medico", "data", "horario")
+            or _eh_nova_busca(intent_name, slots, session_attrs, texto, dataset)
+        ):
             session_attrs["gm_resumo"] = f"Cidade fora da cobertura: {cid_fora}"
             msg_cid_fora = (
                 f"Nossa rede simulada atende apenas nas regiões de São Paulo (São Paulo, Osasco, Carapicuíba) "
@@ -609,16 +676,15 @@ def lambda_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]
             )
 
         # 1. Agendamento em andamento (ou pedido de agendamento): o contexto da sessão manda,
-        #    independentemente da intenção que o Lex adivinhou para frases como "Mariana Rios" ou "dia 10".
+        #    a menos que o usuário esteja realizando uma nova busca / trocando de cidade ou especialidade.
         em_agendamento = session_attrs.get("gm_fluxo_ativo") == "agendamento"
-        if intent_name == "AgendarConsulta" or (
-            em_agendamento and not _eh_nova_busca(intent_name, slots, session_attrs, texto, dataset)
-        ):
+        nova_busca = _eh_nova_busca(intent_name, slots, session_attrs, texto, dataset)
+        if (intent_name == "AgendarConsulta" or em_agendamento) and not nova_busca:
             session_attrs["gm_falhas_seguidas"] = "0"
             return conduzir_fluxo_agendamento(dataset, slots, session_attrs, textos, canal)
 
-        # 2. ConsultarEspecialidade / BuscarPorLocalidade
-        if intent_name in ("ConsultarEspecialidade", "BuscarPorLocalidade"):
+        # 2. ConsultarEspecialidade / BuscarPorLocalidade ou Nova Busca detectada no fluxo
+        if intent_name in ("ConsultarEspecialidade", "BuscarPorLocalidade") or nova_busca:
             session_attrs["gm_falhas_seguidas"] = "0"
             slot_esp_lex = extrair_valor_slot(slots, "especialidade")
             slot_cid_lex = extrair_valor_slot(slots, "cidade")
@@ -628,16 +694,43 @@ def lambda_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]
             if slot_cid_lex and not validar_slot_contra_texto(slot_cid_lex, texto, "cidade", SINONIMOS_CIDADE):
                 slot_cid_lex = None
 
+            nova_esp_detectada = detectar_especialidade_texto(texto, dataset)
+            nova_cid_detectada = detectar_cidade_texto(texto, dataset)
+            quer_trocar_cidade = bool(
+                re.search(
+                    r"\b(outra cidade|trocar de cidade|mudar de cidade|trocar cidade|mudar cidade)\b",
+                    texto or "",
+                    re.IGNORECASE,
+                )
+            )
+
             especialidade = (
-                detectar_especialidade_texto(texto, dataset)
+                nova_esp_detectada
                 or slot_esp_lex
-                or (session_attrs.get("gm_especialidade") if intent_name == "BuscarPorLocalidade" else None)
+                or (session_attrs.get("gm_especialidade") if (intent_name == "BuscarPorLocalidade" or nova_busca) else None)
             )
             cidade_bruta = (
-                detectar_cidade_texto(texto, dataset)
+                nova_cid_detectada
                 or slot_cid_lex
-                or (session_attrs.get("gm_cidade") if intent_name == "BuscarPorLocalidade" else None)
+                or (
+                    None
+                    if quer_trocar_cidade
+                    else session_attrs.get("gm_cidade")
+                    if (intent_name == "BuscarPorLocalidade" or (nova_busca and not nova_cid_detectada))
+                    else None
+                )
             )
+
+            # Limpa dados de agendamento anterior para não prender a conversa no médico antigo
+            for k in (
+                "gm_profissional_id",
+                "gm_data",
+                "gm_horario",
+                "gm_protocolo",
+                "gm_opcoes_recentes",
+                "gm_tentativas_etapa",
+            ):
+                session_attrs.pop(k, None)
 
             if not especialidade:
                 session_attrs["gm_etapa"] = "especialidade"
@@ -653,7 +746,7 @@ def lambda_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]
             esp_norm = normalizar_especialidade(especialidade)
             cidades_disp = listar_cidades_com_especialidade(dataset, esp_norm)
             session_attrs["gm_especialidade"] = esp_norm
-            for k in ("gm_profissional_id", "gm_data", "gm_horario", "gm_protocolo", "gm_opcoes_recentes"):
+            for k in ("gm_profissional_id", "gm_data", "gm_horario", "gm_protocolo", "gm_opcoes_recentes", "gm_tentativas_etapa"):
                 session_attrs.pop(k, None)
 
             if not cidades_disp:
