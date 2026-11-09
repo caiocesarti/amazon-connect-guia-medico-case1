@@ -2,18 +2,72 @@
   "Version": "2019-10-30",
   "StartAction": "EnsureContextAttributesSaved",
   "Metadata": {
-    "entryPointPosition": { "x": 20, "y": 100 },
+    "entryPointPosition": {
+      "x": 20,
+      "y": 100
+    },
     "snapToGrid": false,
     "ActionMetadata": {
-      "EnsureContextAttributesSaved": { "position": { "x": 180, "y": 80 } },
-      "SetWorkingQueueN1": { "position": { "x": 430, "y": 80 } },
-      "CheckHoursOfOperation": { "position": { "x": 680, "y": 80 } },
-      "InformTransferWithContext": { "position": { "x": 940, "y": 20 } },
-      "TransferToQueueN1": { "position": { "x": 1200, "y": 20 } },
-      "OutOfHoursMessage": { "position": { "x": 940, "y": 220 } },
-      "QueueFullMessage": { "position": { "x": 1450, "y": 20 } },
-      "FriendlyQueueError": { "position": { "x": 1200, "y": 320 } },
-      "DisconnectOut": { "position": { "x": 1700, "y": 180 } }
+      "EnsureContextAttributesSaved": {
+        "position": {
+          "x": 180,
+          "y": 80
+        }
+      },
+      "SetWorkingQueueN1": {
+        "position": {
+          "x": 430,
+          "y": 80
+        }
+      },
+      "CheckHoursOfOperation": {
+        "position": {
+          "x": 680,
+          "y": 80
+        }
+      },
+      "InformTransferWithContext": {
+        "position": {
+          "x": 940,
+          "y": 20
+        }
+      },
+      "TransferToQueueN1": {
+        "position": {
+          "x": 1200,
+          "y": 20
+        }
+      },
+      "OutOfHoursMessage": {
+        "position": {
+          "x": 940,
+          "y": 220
+        }
+      },
+      "QueueFullMessage": {
+        "position": {
+          "x": 1450,
+          "y": 20
+        }
+      },
+      "FriendlyQueueError": {
+        "position": {
+          "x": 1200,
+          "y": 320
+        }
+      },
+      "DisconnectOut": {
+        "position": {
+          "x": 1700,
+          "y": 180
+        }
+      },
+      "InitializeAmazonQSessionTransbordo": {
+        "position": {
+          "x": 180,
+          "y": 240
+        }
+      }
     }
   },
   "Actions": [
@@ -26,9 +80,28 @@
         }
       },
       "Transitions": {
+        "NextAction": "InitializeAmazonQSessionTransbordo",
+        "Errors": [
+          {
+            "ErrorType": "NoMatchingError",
+            "NextAction": "InitializeAmazonQSessionTransbordo"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "InitializeAmazonQSessionTransbordo",
+      "Type": "CreateWisdomSession",
+      "Parameters": {
+        "WisdomAssistantArn": "arn:aws:wisdom:us-east-1:000000000000:assistant/00000000-0000-0000-0000-000000000000"
+      },
+      "Transitions": {
         "NextAction": "SetWorkingQueueN1",
         "Errors": [
-          { "ErrorType": "NoMatchingError", "NextAction": "SetWorkingQueueN1" }
+          {
+            "ErrorType": "NoMatchingError",
+            "NextAction": "SetWorkingQueueN1"
+          }
         ]
       }
     },
@@ -39,7 +112,10 @@
       "Transitions": {
         "NextAction": "CheckHoursOfOperation",
         "Errors": [
-          { "ErrorType": "NoMatchingError", "NextAction": "FriendlyQueueError" }
+          {
+            "ErrorType": "NoMatchingError",
+            "NextAction": "FriendlyQueueError"
+          }
         ]
       }
     },
@@ -54,19 +130,26 @@
             "NextAction": "InformTransferWithContext",
             "Condition": {
               "Operator": "Equals",
-              "Operands": ["True"]
+              "Operands": [
+                "True"
+              ]
             }
           },
           {
             "NextAction": "OutOfHoursMessage",
             "Condition": {
               "Operator": "Equals",
-              "Operands": ["False"]
+              "Operands": [
+                "False"
+              ]
             }
           }
         ],
         "Errors": [
-          { "ErrorType": "NoMatchingError", "NextAction": "InformTransferWithContext" }
+          {
+            "ErrorType": "NoMatchingError",
+            "NextAction": "InformTransferWithContext"
+          }
         ]
       }
     },
@@ -79,7 +162,10 @@
       "Transitions": {
         "NextAction": "TransferToQueueN1",
         "Errors": [
-          { "ErrorType": "NoMatchingError", "NextAction": "TransferToQueueN1" }
+          {
+            "ErrorType": "NoMatchingError",
+            "NextAction": "TransferToQueueN1"
+          }
         ]
       }
     },
@@ -90,8 +176,14 @@
       "Transitions": {
         "NextAction": "FriendlyQueueError",
         "Errors": [
-          { "ErrorType": "QueueAtCapacity", "NextAction": "QueueFullMessage" },
-          { "ErrorType": "NoMatchingError", "NextAction": "FriendlyQueueError" }
+          {
+            "ErrorType": "QueueAtCapacity",
+            "NextAction": "QueueFullMessage"
+          },
+          {
+            "ErrorType": "NoMatchingError",
+            "NextAction": "FriendlyQueueError"
+          }
         ]
       }
     },
@@ -104,7 +196,10 @@
       "Transitions": {
         "NextAction": "DisconnectOut",
         "Errors": [
-          { "ErrorType": "NoMatchingError", "NextAction": "DisconnectOut" }
+          {
+            "ErrorType": "NoMatchingError",
+            "NextAction": "DisconnectOut"
+          }
         ]
       }
     },
@@ -117,7 +212,10 @@
       "Transitions": {
         "NextAction": "DisconnectOut",
         "Errors": [
-          { "ErrorType": "NoMatchingError", "NextAction": "DisconnectOut" }
+          {
+            "ErrorType": "NoMatchingError",
+            "NextAction": "DisconnectOut"
+          }
         ]
       }
     },
@@ -130,7 +228,10 @@
       "Transitions": {
         "NextAction": "DisconnectOut",
         "Errors": [
-          { "ErrorType": "NoMatchingError", "NextAction": "DisconnectOut" }
+          {
+            "ErrorType": "NoMatchingError",
+            "NextAction": "DisconnectOut"
+          }
         ]
       }
     },

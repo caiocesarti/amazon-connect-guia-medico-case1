@@ -2,21 +2,90 @@
   "Version": "2019-10-30",
   "StartAction": "SetVoiceCamilaPtBr",
   "Metadata": {
-    "entryPointPosition": { "x": 20, "y": 140 },
+    "entryPointPosition": {
+      "x": 20,
+      "y": 140
+    },
     "snapToGrid": false,
     "ActionMetadata": {
-      "SetVoiceCamilaPtBr": { "position": { "x": 140, "y": 120 } },
-      "SetLanguagePtBr": { "position": { "x": 140, "y": 320 } },
-      "SetInitialChannelAttributes": { "position": { "x": 380, "y": 120 } },
-      "WelcomePromptPrivacyNotice": { "position": { "x": 620, "y": 120 } },
-      "InvokeGuiaMedicoBot": { "position": { "x": 880, "y": 120 } },
-      "ClosingThankYouMessage": { "position": { "x": 1180, "y": 200 } },
-      "SetMotivoPedidoHumano": { "position": { "x": 1180, "y": 380 } },
-      "SetMotivoNaoEntendido": { "position": { "x": 1180, "y": 540 } },
-      "SetMotivoErroTecnico": { "position": { "x": 1180, "y": 700 } },
-      "TransferToTransbordoFlow": { "position": { "x": 1480, "y": 460 } },
-      "TransferToGenericError": { "position": { "x": 1480, "y": 700 } },
-      "DisconnectContact": { "position": { "x": 1760, "y": 200 } }
+      "SetVoiceCamilaPtBr": {
+        "position": {
+          "x": 140,
+          "y": 120
+        }
+      },
+      "SetLanguagePtBr": {
+        "position": {
+          "x": 140,
+          "y": 320
+        }
+      },
+      "SetInitialChannelAttributes": {
+        "position": {
+          "x": 380,
+          "y": 120
+        }
+      },
+      "WelcomePromptPrivacyNotice": {
+        "position": {
+          "x": 620,
+          "y": 120
+        }
+      },
+      "InvokeGuiaMedicoBot": {
+        "position": {
+          "x": 880,
+          "y": 120
+        }
+      },
+      "ClosingThankYouMessage": {
+        "position": {
+          "x": 1180,
+          "y": 200
+        }
+      },
+      "SetMotivoPedidoHumano": {
+        "position": {
+          "x": 1180,
+          "y": 380
+        }
+      },
+      "SetMotivoNaoEntendido": {
+        "position": {
+          "x": 1180,
+          "y": 540
+        }
+      },
+      "SetMotivoErroTecnico": {
+        "position": {
+          "x": 1180,
+          "y": 700
+        }
+      },
+      "TransferToTransbordoFlow": {
+        "position": {
+          "x": 1480,
+          "y": 460
+        }
+      },
+      "TransferToGenericError": {
+        "position": {
+          "x": 1480,
+          "y": 700
+        }
+      },
+      "DisconnectContact": {
+        "position": {
+          "x": 1760,
+          "y": 200
+        }
+      },
+      "InitializeAmazonQSession": {
+        "position": {
+          "x": 140,
+          "y": 480
+        }
+      }
     }
   },
   "Actions": [
@@ -30,7 +99,10 @@
       "Transitions": {
         "NextAction": "SetLanguagePtBr",
         "Errors": [
-          { "ErrorType": "NoMatchingError", "NextAction": "SetLanguagePtBr" }
+          {
+            "ErrorType": "NoMatchingError",
+            "NextAction": "SetLanguagePtBr"
+          }
         ]
       }
     },
@@ -41,9 +113,28 @@
         "LanguageCode": "pt-BR"
       },
       "Transitions": {
+        "NextAction": "InitializeAmazonQSession",
+        "Errors": [
+          {
+            "ErrorType": "NoMatchingError",
+            "NextAction": "InitializeAmazonQSession"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "InitializeAmazonQSession",
+      "Type": "CreateWisdomSession",
+      "Parameters": {
+        "WisdomAssistantArn": "arn:aws:wisdom:us-east-1:000000000000:assistant/00000000-0000-0000-0000-000000000000"
+      },
+      "Transitions": {
         "NextAction": "SetInitialChannelAttributes",
         "Errors": [
-          { "ErrorType": "NoMatchingError", "NextAction": "SetInitialChannelAttributes" }
+          {
+            "ErrorType": "NoMatchingError",
+            "NextAction": "SetInitialChannelAttributes"
+          }
         ]
       }
     },
@@ -59,7 +150,10 @@
       "Transitions": {
         "NextAction": "WelcomePromptPrivacyNotice",
         "Errors": [
-          { "ErrorType": "NoMatchingError", "NextAction": "WelcomePromptPrivacyNotice" }
+          {
+            "ErrorType": "NoMatchingError",
+            "NextAction": "WelcomePromptPrivacyNotice"
+          }
         ]
       }
     },
@@ -72,7 +166,10 @@
       "Transitions": {
         "NextAction": "InvokeGuiaMedicoBot",
         "Errors": [
-          { "ErrorType": "NoMatchingError", "NextAction": "TransferToGenericError" }
+          {
+            "ErrorType": "NoMatchingError",
+            "NextAction": "TransferToGenericError"
+          }
         ]
       }
     },
@@ -92,42 +189,61 @@
             "NextAction": "SetMotivoPedidoHumano",
             "Condition": {
               "Operator": "Equals",
-              "Operands": ["AtendenteHumano"]
+              "Operands": [
+                "AtendenteHumano"
+              ]
             }
           },
           {
             "NextAction": "SetMotivoNaoEntendido",
             "Condition": {
               "Operator": "Equals",
-              "Operands": ["FallbackIntent"]
+              "Operands": [
+                "FallbackIntent"
+              ]
             }
           },
           {
             "NextAction": "InvokeGuiaMedicoBot",
             "Condition": {
               "Operator": "Equals",
-              "Operands": ["ConsultarEspecialidade"]
+              "Operands": [
+                "ConsultarEspecialidade"
+              ]
             }
           },
           {
             "NextAction": "InvokeGuiaMedicoBot",
             "Condition": {
               "Operator": "Equals",
-              "Operands": ["BuscarPorLocalidade"]
+              "Operands": [
+                "BuscarPorLocalidade"
+              ]
             }
           },
           {
             "NextAction": "ClosingThankYouMessage",
             "Condition": {
               "Operator": "Equals",
-              "Operands": ["AgendarConsulta"]
+              "Operands": [
+                "AgendarConsulta"
+              ]
             }
           }
         ],
         "Errors": [
-          { "ErrorType": "InputTimeLimitExceeded", "NextAction": "SetMotivoNaoEntendido" },
-          { "ErrorType": "NoMatchingCondition", "NextAction": "SetMotivoNaoEntendido" },
-          { "ErrorType": "NoMatchingError", "NextAction": "SetMotivoErroTecnico" }
+          {
+            "ErrorType": "InputTimeLimitExceeded",
+            "NextAction": "SetMotivoNaoEntendido"
+          },
+          {
+            "ErrorType": "NoMatchingCondition",
+            "NextAction": "SetMotivoNaoEntendido"
+          },
+          {
+            "ErrorType": "NoMatchingError",
+            "NextAction": "SetMotivoErroTecnico"
+          }
         ]
       }
     },
@@ -140,7 +256,10 @@
       "Transitions": {
         "NextAction": "DisconnectContact",
         "Errors": [
-          { "ErrorType": "NoMatchingError", "NextAction": "DisconnectContact" }
+          {
+            "ErrorType": "NoMatchingError",
+            "NextAction": "DisconnectContact"
+          }
         ]
       }
     },
@@ -156,7 +275,10 @@
       "Transitions": {
         "NextAction": "TransferToTransbordoFlow",
         "Errors": [
-          { "ErrorType": "NoMatchingError", "NextAction": "TransferToTransbordoFlow" }
+          {
+            "ErrorType": "NoMatchingError",
+            "NextAction": "TransferToTransbordoFlow"
+          }
         ]
       }
     },
@@ -172,7 +294,10 @@
       "Transitions": {
         "NextAction": "TransferToTransbordoFlow",
         "Errors": [
-          { "ErrorType": "NoMatchingError", "NextAction": "TransferToTransbordoFlow" }
+          {
+            "ErrorType": "NoMatchingError",
+            "NextAction": "TransferToTransbordoFlow"
+          }
         ]
       }
     },
@@ -187,7 +312,10 @@
       "Transitions": {
         "NextAction": "TransferToGenericError",
         "Errors": [
-          { "ErrorType": "NoMatchingError", "NextAction": "TransferToGenericError" }
+          {
+            "ErrorType": "NoMatchingError",
+            "NextAction": "TransferToGenericError"
+          }
         ]
       }
     },
@@ -200,7 +328,10 @@
       "Transitions": {
         "NextAction": "TransferToGenericError",
         "Errors": [
-          { "ErrorType": "NoMatchingError", "NextAction": "TransferToGenericError" }
+          {
+            "ErrorType": "NoMatchingError",
+            "NextAction": "TransferToGenericError"
+          }
         ]
       }
     },
@@ -213,7 +344,10 @@
       "Transitions": {
         "NextAction": "DisconnectContact",
         "Errors": [
-          { "ErrorType": "NoMatchingError", "NextAction": "DisconnectContact" }
+          {
+            "ErrorType": "NoMatchingError",
+            "NextAction": "DisconnectContact"
+          }
         ]
       }
     },
