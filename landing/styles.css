@@ -256,12 +256,10 @@ body {
   max-width: 200px;
   object-fit: contain;
   display: block;
-  mix-blend-mode: multiply;
 }
 
 html[data-theme="dark"] .brand-logo-img {
   filter: brightness(0) invert(1);
-  mix-blend-mode: screen;
 }
 
 .brand-mark {
@@ -1511,15 +1509,19 @@ button[id*="amazon-connect-close"] {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
 }
 
-/* Destaque do ícone branco do botão oficial do Connect */
+/* Ícone branco do botão oficial do Connect contido e centralizado */
+#amazon-connect-open-widget-button,
+button[id*="amazon-connect-open"] {
+  overflow: hidden !important;
+}
+
 #amazon-connect-open-widget-button svg,
 button[id*="amazon-connect-open"] svg {
-  width: 32px !important;
-  height: 32px !important;
-  min-width: 32px !important;
-  min-height: 32px !important;
-  transform: scale(1.3) !important;
-  transform-origin: center center !important;
+  width: 52% !important;
+  height: 52% !important;
+  max-width: 28px !important;
+  max-height: 28px !important;
+  transform: none !important;
   display: block !important;
   margin: auto !important;
 }
@@ -1810,14 +1812,15 @@ html[data-theme="dark"] .chat-bubble.user {
     will-change: transform, box-shadow;
   }
 
-  /* Ampliação do botão e ícone no mobile */
+  /* Botão no mobile com proporções limpas e ícone 100% contido */
   #amazon-connect-open-widget-button,
   button[id*="amazon-connect-open"] {
-    width: 62px !important;
-    height: 62px !important;
-    min-width: 62px !important;
-    min-height: 62px !important;
+    width: 58px !important;
+    height: 58px !important;
+    min-width: 58px !important;
+    min-height: 58px !important;
     border-radius: 50% !important;
+    overflow: hidden !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -1825,12 +1828,12 @@ html[data-theme="dark"] .chat-bubble.user {
 
   #amazon-connect-open-widget-button svg,
   button[id*="amazon-connect-open"] svg {
-    width: 36px !important;
-    height: 36px !important;
-    min-width: 36px !important;
-    min-height: 36px !important;
-    transform: scale(1.45) !important;
-    transform-origin: center center !important;
+    width: 52% !important;
+    height: 52% !important;
+    max-width: 28px !important;
+    max-height: 28px !important;
+    transform: none !important;
+    margin: auto !important;
   }
 
   .chat-fab {
@@ -1840,13 +1843,13 @@ html[data-theme="dark"] .chat-bubble.user {
   }
 
   .chat-fab-icon {
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
   }
 
   .chat-fab-icon svg {
-    width: 26px;
-    height: 26px;
+    width: 22px;
+    height: 22px;
   }
 
   .chat-fab-text strong {
