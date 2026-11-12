@@ -31,6 +31,8 @@ Este projeto entrega uma solução completa de atendimento omnichannel (**Chat W
 
 ## 🏛️ Arquitetura da Solução & Fluxo de Dados
 
+![Arquitetura AWS — Guia Médico Omnichannel](docs/img/aws-architecture-2026.png)
+
 ```mermaid
 flowchart LR
     subgraph Canais["1. Canais de Entrada"]
