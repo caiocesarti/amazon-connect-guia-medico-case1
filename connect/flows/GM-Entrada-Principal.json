@@ -1,6 +1,6 @@
 {
   "Version": "2019-10-30",
-  "StartAction": "SetVoiceCamilaPtBr",
+  "StartAction": "SetLoggingBehaviorEnabled",
   "Metadata": {
     "entryPointPosition": {
       "x": 20,
@@ -8,16 +8,22 @@
     },
     "snapToGrid": false,
     "ActionMetadata": {
-      "SetVoiceCamilaPtBr": {
+      "SetLoggingBehaviorEnabled": {
         "position": {
           "x": 140,
           "y": 120
         }
       },
+      "SetVoiceCamilaPtBr": {
+        "position": {
+          "x": 140,
+          "y": 260
+        }
+      },
       "SetLanguagePtBr": {
         "position": {
           "x": 140,
-          "y": 320
+          "y": 420
         }
       },
       "SetInitialChannelAttributes": {
@@ -83,12 +89,24 @@
       "InitializeAmazonQSession": {
         "position": {
           "x": 140,
-          "y": 480
+          "y": 580
         }
       }
     }
   },
   "Actions": [
+    {
+      "Identifier": "SetLoggingBehaviorEnabled",
+      "Type": "UpdateFlowLoggingBehavior",
+      "Parameters": {
+        "FlowLoggingBehavior": "Enabled"
+      },
+      "Transitions": {
+        "NextAction": "SetVoiceCamilaPtBr",
+        "Errors": [],
+        "Conditions": []
+      }
+    },
     {
       "Identifier": "SetVoiceCamilaPtBr",
       "Type": "UpdateContactTextToSpeechVoice",
