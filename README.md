@@ -14,7 +14,7 @@
 
 ---
 
-## 🎯 Visão Geral Executiva
+## 🎯 Visão Geral
 
 Este projeto entrega uma solução completa de atendimento omnichannel (**Chat Web Interativo + Telefonia/Voz**) para a operadora fictícia **VidaPlena Saúde**, modernizando a jornada de consulta ao **Guia Médico** e agendamento de consultas.
 
