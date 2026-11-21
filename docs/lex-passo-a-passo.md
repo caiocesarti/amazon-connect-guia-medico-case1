@@ -8,6 +8,13 @@ Este guia orienta a construção, teste e associação do bot **`GuiaMedicoBot`*
 - Estar autenticado no console da AWS na **mesma região** da instância do Amazon Connect (recomendado: **`us-east-1` — N. Virginia**).
 - Ter os arquivos [`lex/slot-types.json`](../lex/slot-types.json) e [`lex/intents.md`](../lex/intents.md) abertos para copiar valores e falas de exemplo.
 
+> ⚡ **Opção Rápida — Importar o Bot Pronto via ZIP (`LexJson`):**
+> O repositório inclui o pacote oficial de importação [`lex/GuiaMedicoBot-LexV2-Import.zip`](../lex/GuiaMedicoBot-LexV2-Import.zip) (gerado por `python scripts/gerar_lex_import_zip.py`).
+> 1. No console do **Amazon Lex V2 -> Bots**, clique em **Actions -> Import**.
+> 2. **Bot name:** `GuiaMedicoBot` | **Input file:** selecione [`lex/GuiaMedicoBot-LexV2-Import.zip`](../lex/GuiaMedicoBot-LexV2-Import.zip).
+> 3. **IAM permissions:** *Create a role with basic Amazon Lex permissions* | **COPPA:** `No` -> **Import**.
+> 4. Após importar, pule direto para o **Passo 5 (Build)** e **Passo 6 (Vincular a Lambda no Alias e associar ao Connect)**!
+
 ---
 
 ## Passo 1: Criar o Bot no Amazon Lex V2

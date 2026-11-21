@@ -71,7 +71,9 @@ flowchart LR
 
 ## Fase 3: Bot Amazon Lex V2 (`GuiaMedicoBot`) e Associação ao Connect
 
-Siga o guia detalhado em [`docs/lex-passo-a-passo.md`](lex-passo-a-passo.md):
+> 💡 **Atalho de Importação Automática (1 minuto):** Em vez de cadastrar slots e intenções manualmente, no console do **Amazon Lex V2 -> Bots**, clique em **Actions -> Import**, nomeie como **`GuiaMedicoBot`**, selecione o pacote pronto [`lex/GuiaMedicoBot-LexV2-Import.zip`](../lex/GuiaMedicoBot-LexV2-Import.zip), marque **Create a role with basic Amazon Lex permissions**, **COPPA: No** e clique em **Import**. Depois vá direto ao item 4 abaixo (vincular a Lambda ao Alias e clicar em **Build**)!
+
+Para criação manual passo a passo, siga [`docs/lex-passo-a-passo.md`](lex-passo-a-passo.md):
 1. Crie o bot **`GuiaMedicoBot`** com idioma **Portuguese (BR) — `pt_BR`**, voz neural **Camila** e threshold **`0.40`**.
 2. Cadastre os Slot Types **`Especialidade`** e **`Cidade`** (com valores e sinônimos de [`lex/slot-types.json`](../lex/slot-types.json)).
 3. Cadastre as intenções **`ConsultarEspecialidade`**, **`BuscarPorLocalidade`**, **`AgendarConsulta`** (com confirmação explícita ativada) e **`AtendenteHumano`**, marcando **Use a Lambda function for fulfillment** nas 3 primeiras.

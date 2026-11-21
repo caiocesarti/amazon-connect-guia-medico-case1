@@ -30,9 +30,10 @@ env/
 # Node / Ferramentas locais
 node_modules/
 
-# Pacotes e artefatos de deploy (exceto o zip pronto da Lambda para facilitar replicação)
+# Pacotes e artefatos de deploy (exceto os zips prontos da Lambda e do Lex V2 para facilitar replicação)
 *.zip
 !lambda/guia-medico-fulfillment/guia-medico-fulfillment.zip
+!lex/GuiaMedicoBot-LexV2-Import.zip
 dist/
 build/
 .aws-sam/
