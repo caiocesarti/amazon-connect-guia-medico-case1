@@ -597,15 +597,13 @@
     </div>
   </footer>
 
-  <!-- BOTÃO FLUTUANTE LOCAL OCULTADO: EXIBE EXCLUSIVAMENTE O BOTÃO OFICIAL MENOR DO CONNECT -->
+  <!-- BOTÃO FLUTUANTE DO SIMULADOR INTERATIVO (ocultado automaticamente caso o widget AWS Connect seja injetado) -->
   <button
     type="button"
     id="floating-chat-btn"
     class="chat-fab btn-open-chat"
     data-action="open-chat"
-    hidden
-    style="display: none !important;"
-    aria-label="Abrir chat de atendimento online"
+    aria-label="Abrir simulador interativo de chat do Guia Médico"
   >
     <span class="chat-fab-icon" aria-hidden="true">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -615,18 +613,18 @@
     </span>
     <span class="chat-fab-text">
       <strong>Chat Online</strong>
-      <small>Agende agora</small>
+      <small>Simulador interativo</small>
     </span>
   </button>
 
-  <!-- DRAWER DE CHAT (Exibido quando o snippet da instância ainda não foi injetado) -->
+  <!-- DRAWER DE CHAT (Simulador Interativo — ativo quando o widget do Amazon Connect não está injetado) -->
   <div id="chat-preview-modal" class="chat-drawer" role="dialog" aria-modal="true" aria-labelledby="chat-modal-title" hidden>
     <div class="chat-drawer-header">
       <div class="cd-title">
         <span class="cd-online-dot" aria-hidden="true"></span>
         <div>
           <h2 id="chat-modal-title">Atendimento VidaPlena Saúde</h2>
-          <small>Guia Médico • Online agora</small>
+          <small>Guia Médico • Simulador Interativo</small>
         </div>
       </div>
       <button type="button" id="btn-close-modal" class="cd-close" aria-label="Fechar janela de chat">

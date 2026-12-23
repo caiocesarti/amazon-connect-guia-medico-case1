@@ -77,5 +77,10 @@ jobs:
       - name: Instalar pytest
         run: pip install pytest
 
+      - name: Verificar sintaxe Python (Lambda e Scripts) e JavaScript (Landing Page)
+        run: |
+          python -m compileall -q lambda/guia-medico-fulfillment scripts
+          node --check landing/app.js
+
       - name: Executar suíte de testes unitários da Lambda
         run: python -m pytest lambda/guia-medico-fulfillment/tests -v

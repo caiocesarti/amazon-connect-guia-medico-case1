@@ -2,7 +2,7 @@
 
 ![VidaPlena Saúde — Guia Médico Omnichannel](docs/img/banner-hero-guia-medico.png)
 
-[![CI/CD — Qualidade & DevSecOps](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-2088FF?style=for-the-badge&logo=github-actions&logoColor=white)](.github/workflows/ci.yml)
+[![CI/CD — Qualidade & DevSecOps](https://github.com/caiocesarti/amazon-connect-guia-medico-case1/actions/workflows/ci.yml/badge.svg)](https://github.com/caiocesarti/amazon-connect-guia-medico-case1/actions/workflows/ci.yml)
 [![Live Demo](https://img.shields.io/badge/Vercel-Live%20Demo-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://amazon-connect-guia-medico-case1.vercel.app)
 [![AWS Region](https://img.shields.io/badge/AWS-us--east--1-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white)](https://aws.amazon.com/connect/)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](lambda/guia-medico-fulfillment/)
@@ -18,8 +18,8 @@
 
 Este projeto entrega uma solução completa de atendimento omnichannel (**Chat Web Interativo + Telefonia/Voz**) para a operadora fictícia **VidaPlena Saúde**, modernizando a jornada de consulta ao **Guia Médico** e agendamento de consultas.
 
-* 🌐 **Portal Web em Produção:** [https://amazon-connect-guia-medico-case1.vercel.app](https://amazon-connect-guia-medico-case1.vercel.app)
-* 🎧 **Contact Control Panel (CCP v2):** `https://<INSTANCE_ALIAS>.my.connect.aws/connect/ccp-v2/`
+* 🌐 **Portal Web em Modo Simulador Interativo (Vercel):** [https://amazon-connect-guia-medico-case1.vercel.app](https://amazon-connect-guia-medico-case1.vercel.app)
+* ☁️ **Status do Laboratório AWS:** Ambiente homologado e **encerrado por governança FinOps** após a conclusão do projeto (sem custos recorrentes). O portal publicado permanece 100% funcional em modo simulador local, e todo o blueprint pode ser replicado em qualquer conta AWS via [`docs/02-passo-a-passo.md`](docs/02-passo-a-passo.md).
 
 ### Principais Capacidades da Solução:
 1. **💬 Autoatendimento Inteligente via Chat:** Interface em Bento Box UI com o *Amazon Connect Communications Widget* oficial integrado, permitindo busca por especialidade e cidade com respostas estruturadas.
@@ -68,9 +68,9 @@ flowchart LR
 
 ---
 
-## ✅ Matriz de Conformidade com o Case 1 (PDF Oficial)
+## ✅ Matriz de Conformidade com o Case 1
 
-Todos os entregáveis exigidos no documento oficial [`docs/Case_1_Guia_Medico_Chat_Online.pdf`](docs/Case_1_Guia_Medico_Chat_Online.pdf) foram implementados, testados e homologados ao vivo:
+Todos os entregáveis exigidos no escopo do **Case 1 — Guia Médico Omnichannel (Chat Online + Voz)** foram implementados, testados e homologados em ambiente AWS (evidências em [`docs/03-testes-e-evidencias.md`](docs/03-testes-e-evidencias.md)):
 
 | # | Quesito Oficial do Case 1 | Implementação no Projeto | Validação & Evidência | Status |
 |---|---|---|---|:---:|
@@ -99,25 +99,50 @@ python -m pytest lambda/guia-medico-fulfillment/tests -v
 
 ---
 
+## ⚖️ Decisões Arquiteturais & Trade-offs
+
+| Decisão | Escolha Adotada (Escopo Case 1) | Trade-off & Caminho Enterprise |
+|---|---|---|
+| **Runtime & Dependências da Lambda** | Python 3.12 usando exclusivamente `stdlib` + `boto3` nativo (~25 KB, cold start ~40 ms). | Evita falhas de empacotamento e mantém custo zero no Free Tier; em escala, separa-se em Lambdas por domínio com AWS Lambda Powertools. |
+| **Persistência do Guia Médico** | JSON no Amazon S3 com cache em memória RAM (`_DATASET_CACHE`) e fallback local para testes offline. | Ideal para catálogo pequeno/estático e testes sem credenciais AWS; em produção real, migra para DynamoDB (GSI) + OpenSearch (*fuzzy search*). |
+| **Segurança de Interface (AppSec)** | CSP estrito sem `'unsafe-inline'` em `script-src` (`vercel.json`) e renderização segura sem `innerHTML` em entrada de usuário. | Exige loader externo compilado no build (`injetar_widget.py`), garantindo cabeçalhos Grade A+ e proteção contra DOM-XSS. |
+| **FinOps & Disponibilidade Pública** | Laboratório AWS encerrado após homologação; portal publicado na Vercel em Modo Simulador Interativo. | Elimina risco de cobrança recorrente (DID/Connect) mantendo demonstração viva de UX, acessibilidade e guardrails clínicos. |
+
+---
+
 ## 📚 Hub de Documentação Técnica (`docs/`)
 
-Para detalhes operacionais, tutoriais de console e especificações aprofundadas, consulte os documentos na pasta [`docs/`](docs/):
+Para detalhes operacionais, decisões técnicas, tutoriais de console e especificações aprofundadas, consulte os documentos na pasta [`docs/`](docs/):
 
 | Documento | Descrição e Finalidade |
 |---|---|
-| 🚀 [**02 — Passo a Passo Mestre de Provisionamento**](docs/02-passo-a-passo.md) | **Guia completo de replicação para a equipe** (ordem *bottom-up* de console sem retrabalho, fases 0 a 7). |
-| 🏛️ [**01 — Arquitetura Detalhada & Contratos**](docs/01-arquitetura.md) | Detalhamento dos atributos `gm_*`, políticas IAM de menor privilégio e blueprint de evolução Enterprise. |
-| 🧪 [**03 — Roteiro de Homologação & Evidências**](docs/03-testes-e-evidencias.md) | Matriz dos cenários ponta a ponta com prints numerados das telas de teste. |
-| 🤖 [**Guia de Configuração do Amazon Lex V2**](docs/lex-passo-a-passo.md) | Especificação das intenções, slot types médicos e sinônimos populares. |
-| 👥 [**Divisão de Frentes de Trabalho**](docs/divisao-de-frentes.md) | Organização das atribuições dos 8 integrantes do Grupo 5. |
+| 🏛️ [**01 — Arquitetura Detalhada & Evolução Enterprise**](docs/01-arquitetura.md) | Contratos `gm_*`, guardrails clínicos, IAM de menor privilégio e blueprint desacoplado de produção. |
+| 🚀 [**02 — Passo a Passo Mestre de Provisionamento**](docs/02-passo-a-passo.md) | Guia completo de replicação *bottom-up* no console AWS sem retrabalho (fases 0 a 7). |
+| 🧪 [**03 — Roteiro de Homologação & Evidências**](docs/03-testes-e-evidencias.md) | Matriz dos cenários ponta a ponta com prints numerados das telas de homologação. |
+| 🧠 [**Achados do Spike & Lições Aprendidas (ADR Log)**](docs/achados-do-spike.md) | Decisões técnicas, pegadinhas reais da AWS (regiões, DID, sanitização de exports) e soluções aplicadas. |
+| 🤖 [**Guia de Configuração do Amazon Lex V2**](docs/lex-passo-a-passo.md) | Especificação das intenções, custom slot types médicos e sinônimos populares para voz. |
+| 🤝 [**Contratos de Interface & Paralelização de Frentes**](docs/divisao-de-frentes.md) | Estratégia *contract-first* para coordenação paralela da equipe em 8 frentes sem bloqueios. |
 
 ---
 
 ## 🛡️ Recursos de Segurança, Acessibilidade e Governança
 
-* **Segurança Clínica (Guardrails):** Detecção instantânea de dor no peito / AVC com orientação do **SAMU 192** e bloqueio educativo contra automedicação.
-* **Governança DevSecOps:** Pipeline CI/CD com bloqueio automático contra vazamento de credenciais AWS (Zero-Leak).
-* **Proteção FinOps na Vercel:** Cota controlada de mensagens por visitante (`localStorage`) e travas de segurança para manter o custo AWS elegível ao Free Tier durante os 15 dias de avaliação pública.
+* **Segurança Clínica (Guardrails):** Detecção instantânea de dor no peito / AVC com orientação do **SAMU 192** e bloqueio educativo contra automedicação (implementados na Lambda e replicados no simulador interativo da landing page).
+* **AppSec & Zero-Leak:** Pipeline CI/CD com bloqueio automático contra vazamento de credenciais AWS, cabeçalhos CSP/HSTS estritos (`vercel.json`), política IAM sem `"Resource": "*"` e renderização segura contra DOM-XSS no frontend.
+* **Proteção FinOps:** Camada anti-bot e limite de turnos por sessão na Lambda/widget, com laboratório AWS desligado após a homologação.
+
+---
+
+## 💰 FinOps — Custos e Como Desligar os Recursos (Teardown AWS)
+
+Ao reproduzir este laboratório na sua conta AWS, siga esta ordem de desligamento ao encerrar os testes para evitar cobranças recorrentes:
+
+1. **Amazon Connect — Número Telefônico (DID):** em *Channels → Phone numbers*, execute **Release** no número alocado imediatamente após os testes de voz (números DID geram cobrança diária mesmo ociosos).
+2. **Amazon Connect — Widget e Instância:** remova o *Communications Widget* e exclua a instância do Amazon Connect (*Overview → Remove*).
+3. **Amazon Q in Connect / Lex V2:** remova o domínio/base de conhecimento do Q in Connect e exclua o bot `GuiaMedicoBot` (e seus aliases/versões) no Amazon Lex V2.
+4. **AWS Lambda & CloudWatch Logs:** exclua a função `guia-medico-fulfillment`, sua role IAM e o log group `/aws/lambda/guia-medico-fulfillment`.
+5. **Amazon S3:** esvazie e exclua o bucket criado para `data/guia-medico.json`.
+6. **Vercel (Modo Simulador):** remova a variável `CONNECT_WIDGET_SNIPPET` nas configurações do projeto e execute um **Redeploy em Produção** (o build detecta a ausência do snippet e publica automaticamente o portal em modo simulador local sem chamadas à AWS).
 
 ---
 

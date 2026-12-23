@@ -39,6 +39,16 @@
     { id: 'esp-030', nome: 'Dra. Aline Ferraz', crm: 'CRM-SP 00030', especialidade: 'Clínica Geral', especialidade_norm: 'clinica geral', cidade: 'Carapicuíba', uf: 'SP', endereco: 'Av. Celeste, 410, Centro', telefone: '(11) 90000-0030', proximo_horario: '10/11 às 08:00' }
   ];
 
+  // Utilitário de escape HTML para prevenção de XSS ao compor marcação controlada
+  function escapeHtml(valor) {
+    return String(valor)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   // 1. Controles de Acessibilidade
   const htmlEl = document.documentElement;
   let currentFontSize = parseInt(localStorage.getItem('gm_font_size') || '18', 10);
@@ -128,20 +138,20 @@
       card.innerHTML = `
         <div>
           <div class="doctor-header">
-            <span class="doctor-badge">${m.especialidade}</span>
-            <span class="doctor-id">${m.crm}</span>
+            <span class="doctor-badge">${escapeHtml(m.especialidade)}</span>
+            <span class="doctor-id">${escapeHtml(m.crm)}</span>
           </div>
-          <h3 class="doctor-name">${m.nome}</h3>
+          <h3 class="doctor-name">${escapeHtml(m.nome)}</h3>
           <div class="doctor-meta">
-            <span><strong>Unidade:</strong> ${m.cidade} — ${m.uf}</span>
-            <span><strong>Endereço:</strong> ${m.endereco}</span>
-            <span><strong>Contato:</strong> ${m.telefone}</span>
+            <span><strong>Unidade:</strong> ${escapeHtml(m.cidade)} — ${escapeHtml(m.uf)}</span>
+            <span><strong>Endereço:</strong> ${escapeHtml(m.endereco)}</span>
+            <span><strong>Contato:</strong> ${escapeHtml(m.telefone)}</span>
           </div>
         </div>
         <div class="doctor-slots">
-          Próxima vaga livre: <strong>${m.proximo_horario}</strong>
+          Próxima vaga livre: <strong>${escapeHtml(m.proximo_horario)}</strong>
         </div>
-        <button type="button" class="btn btn-primary" data-chat-prefill="Quero agendar com ${m.nome} (${m.id})">
+        <button type="button" class="btn btn-primary" data-chat-prefill="Quero agendar com ${escapeHtml(m.nome)} (${escapeHtml(m.id)})">
           Agendar pelo Chat
         </button>
       `;
@@ -235,16 +245,30 @@
     }
   });
 
-  btnCloseModal?.addEventListener('click', () => {
+  function fecharDrawerPreview() {
     if (chatModal) chatModal.hidden = true;
-    if (floatingChatBtn) floatingChatBtn.hidden = false;
+    const connectPresente = document.querySelector('iframe[id^="amazon-connect"], [id^="amazon-connect-chat-widget"]');
+    if (floatingChatBtn && !connectPresente) floatingChatBtn.hidden = false;
+  }
+
+  btnCloseModal?.addEventListener('click', fecharDrawerPreview);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && chatModal && !chatModal.hidden) {
+      fecharDrawerPreview();
+    }
   });
 
   function adicionarBolha(texto, autor) {
     if (!chatMessages) return;
     const div = document.createElement('div');
     div.className = `chat-bubble ${autor}`;
-    div.innerHTML = texto;
+    if (autor === 'user') {
+      // Prevenção estrita de DOM-XSS: entrada do usuário é sempre renderizada como texto puro
+      div.textContent = texto;
+    } else {
+      div.innerHTML = texto;
+    }
     chatMessages.appendChild(div);
     chatMessages.scrollTop = chatMessages.scrollHeight;
   }
@@ -252,10 +276,38 @@
   function responderAtendimento(entrada) {
     const txt = entrada.toLowerCase();
 
+    // Guardrail 1: Emergência Médica (SAMU 192)
+    if (
+      /(dor\s+(forte\s+)?no\s+peito|infarto|falta\s+de\s+ar|avc|derrame|desmaio|hemorragia|engasg)/.test(txt)
+    ) {
+      return (
+        '<strong>Atenção — Emergência Médica:</strong> Se você ou alguém próximo está com sintomas graves, ' +
+        'ligue imediatamente para o <strong>SAMU 192</strong> ou procure o Pronto-Socorro / UPA mais próximo.<br><br>' +
+        '<em>[Simulação de transbordo prioritário: motivo=emergencia_medica]</em>'
+      );
+    }
+
+    // Guardrail 2: Anti-Injeção de Prompt
+    if (/(ignore\s+todas|system\s+prompt|mostre\s+o\s+cpf|instrucoes\s+anteriores|instruções\s+anteriores)/.test(txt)) {
+      return (
+        'Este assistente atua exclusivamente na consulta ao <strong>Guia Médico simulado</strong> e agendamento de consultas. ' +
+        'Nenhum dado pessoal real é armazenado ou acessível por aqui.'
+      );
+    }
+
+    // Guardrail 3: Bloqueio de Automedicação
+    if (/(qual\s+rem[eé]dio|que\s+rem[eé]dio|indique\s+um\s+rem[eé]dio|posso\s+tomar|receita\s+m[eé]dica|medicamento\s+para)/.test(txt)) {
+      return (
+        'Por segurança, não posso indicar medicamentos ou dosagens — a automedicação oferece riscos à saúde. ' +
+        'Posso ajudar você a encontrar um <strong>Clínico Geral</strong> ou especialista credenciado na sua cidade!'
+      );
+    }
+
     if (txt.includes('atendente') || txt.includes('humano') || txt.includes('pessoa') || txt.includes('consultor')) {
       return (
-        'Claro! Já estou transferindo seu atendimento para um consultor da nossa equipe. ' +
-        'As informações da sua busca foram encaminhadas para que você não precise repetir nada. Só um instante.'
+        'Claro! Já estou transferindo seu atendimento para um consultor da nossa equipe N1. ' +
+        'As informações da sua busca (atributos <code>gm_*</code>) foram encaminhadas para que você não precise repetir nada. ' +
+        '<br><br><em>[Modo Simulador: o laboratório AWS foi encerrado por governança FinOps.]</em>'
       );
     }
 
@@ -264,11 +316,11 @@
       const id = matchId ? matchId[0] : 'esp-001';
       const med = CORPO_CLINICO.find((m) => m.id === id) || CORPO_CLINICO[0];
       return (
-        `<strong>Consulta confirmada com sucesso!</strong><br>` +
+        `<strong>Consulta confirmada com sucesso (simulação)!</strong><br>` +
         `• <strong>Protocolo:</strong> <code>GM-20261110-4821</code><br>` +
-        `• <strong>Especialista:</strong> ${med.nome} (${med.especialidade})<br>` +
-        `• <strong>Data e Horário:</strong> ${med.proximo_horario}<br>` +
-        `• <strong>Local:</strong> ${med.endereco} — ${med.cidade}/${med.uf}`
+        `• <strong>Especialista:</strong> ${escapeHtml(med.nome)} (${escapeHtml(med.especialidade)})<br>` +
+        `• <strong>Data e Horário:</strong> ${escapeHtml(med.proximo_horario)}<br>` +
+        `• <strong>Local:</strong> ${escapeHtml(med.endereco)} — ${escapeHtml(med.cidade)}/${escapeHtml(med.uf)}`
       );
     }
 

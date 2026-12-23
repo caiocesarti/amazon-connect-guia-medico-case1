@@ -92,7 +92,7 @@ Para criação manual passo a passo, siga [`docs/lex-passo-a-passo.md`](lex-pass
    - **Domain name:** `kb-guia-medico-case1`
    - **Knowledge base integration:** crie uma nova Knowledge Base gerenciada ou conectada ao S3.
 3. Faça upload dos 8 arquivos `.txt` gerados em [`data/q-in-connect/`](../data/q-in-connect/) (`cardiologia.txt`, `ortopedia.txt`, `dermatologia.txt`, `pediatria.txt`, `ginecologia.txt`, `oftalmologia.txt`, `clinica-geral.txt`, `orientacoes-gerais.txt`).
-   - *(Observação: Caso a sua conta educacional apresente restrição para criação de domínio do Q in Connect, registre o print da tela e documente conforme a seção 6 de `docs/01-arquitetura.md`; o bot continuará funcionando 100% via Lambda + S3).*
+   - *(Observação: Caso a sua conta educacional apresente restrição para criação de domínio do Q in Connect, registre o print da tela e documente conforme a seção 7 de `docs/01-arquitetura.md`; o bot continuará funcionando 100% via Lambda + S3).*
 
 ---
 

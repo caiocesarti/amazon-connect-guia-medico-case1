@@ -129,7 +129,7 @@ A arquitetura incorpora uma camada de defesa em profundidade implementada no mó
 
 ---
 
-## 6. Integração com Amazon Q in Connect
+## 7. Integração com Amazon Q in Connect
 
 - A pasta [`data/q-in-connect/`](../data/q-in-connect/) contém 8 documentos em linguagem natural gerados automaticamente a partir do JSON (`cardiologia.txt`, `ortopedia.txt`, ..., `orientacoes-gerais.txt`).
 - No Amazon Connect, o domínio do **Amazon Q in Connect** é alimentado com esses arquivos para auxiliar o agente N1 durante o atendimento em tempo real (sugerindo respostas e endereços no painel do CCP).
@@ -137,7 +137,7 @@ A arquitetura incorpora uma camada de defesa em profundidade implementada no mó
 
 ---
 
-## 7. Checklist Arquitetural de Revisão (`connect-architect`)
+## 8. Checklist Arquitetural de Revisão (`connect-architect`)
 
 - [x] Idioma `pt-BR` configurado no Contact Flow, no Bot Lex V2 e na voz Polly (`Camila`).
 - [x] Tratamento de erro em todos os ramos que invocam o bot Lex V2 e a função Lambda.
@@ -149,7 +149,7 @@ A arquitetura incorpora uma camada de defesa em profundidade implementada no mó
 
 ---
 
-## 8. Evolução para Produção Real (Enterprise) — Arquitetura Desacoplada
+## 9. Evolução para Produção Real (Enterprise) — Arquitetura Desacoplada
 
 Para o escopo educacional e de homologação do **Case 1**, a função AWS Lambda foi arquitetada propositalmente como um **"Monólito Serverless Enxuto"** (~800 linhas, **25 KB compactada**, zero dependências externas, cold start de ~40 ms e execução em ~3 ms). Esse desenho garante confiabilidade máxima, ausência de falhas de deploy em contêineres e custo zero no AWS Free Tier.
 

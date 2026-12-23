@@ -1,6 +1,6 @@
-# Divisão de Frentes de Trabalho (Grupo de 8 Pessoas) — Proposta v0
+# Contratos de Interface e Paralelização de Frentes (Equipe de 8 Pessoas)
 
-Este documento propõe como dividir a construção, validação e documentação final do **Case 1: Guia Médico via Amazon Connect** entre os **8 integrantes do grupo**, aproveitando a base validada neste spike (proposta v0).
+Este documento registra a estratégia **contract-first** desenhada para coordenar a construção, validação e homologação do **Case 1: Guia Médico via Amazon Connect** em paralelo entre **8 frentes de trabalho**, reduzindo bloqueios entre infraestrutura, NLU, backend serverless, frontend e QA.
 
 ---
 
@@ -49,10 +49,9 @@ flowchart TD
 
 ---
 
-## 3. Escopo Detalhado por Integrante (Frentes 1 a 8)
+## 3. Escopo Detalhado por Frente (1 a 8)
 
 ### Frente 1 — Instância Amazon Connect, Canais, Filas e Perfis
-- **Responsável:** `<INTEGRANTE_1>`
 - **Branch sugerida:** `feat/frente-1-connect-filas`
 - **O que faz:**
   1. Provisiona a instância `guia-medico-<sufixo>` na região acordada (`AWS_REGION`).
@@ -65,7 +64,6 @@ flowchart TD
 ---
 
 ### Frente 2 — Dataset Simulado (S3) e Amazon Q in Connect
-- **Responsável:** `<INTEGRANTE_2>`
 - **Branch sugerida:** `feat/frente-2-dataset-q`
 - **O que faz:**
   1. Revisa/expande `data/guia-medico.json` (25 a 40 especialistas fictícios, cobrindo Salvador, Lauro de Freitas, Feira de Santana, São Paulo, Osasco e Carapicuíba, mais casos de borda) e valida com `scripts/validar_dataset.py`.
@@ -77,7 +75,6 @@ flowchart TD
 ---
 
 ### Frente 3 — Bot Amazon Lex V2 (`pt_BR`) e Experiência Conversacional (Idosos)
-- **Responsável:** `<INTEGRANTE_3>`
 - **Branch sugerida:** `feat/frente-3-lex-bot`
 - **O que faz:**
   1. Constrói o bot `GuiaMedicoBot` no console do Lex V2 (locale `pt_BR`, voz neural Polly adequada para público idoso).
@@ -90,7 +87,6 @@ flowchart TD
 ---
 
 ### Frente 4 — AWS Lambda de Fulfillment (Python 3.12), Testes e IAM Mínimo
-- **Responsável:** `<INTEGRANTE_4>`
 - **Branch sugerida:** `feat/frente-4-lambda`
 - **O que faz:**
   1. Mantém e evolui a função `lambda/guia-medico-fulfillment/` (`handler.py`, `busca.py`, `agendamento.py`, `respostas.py`).
@@ -103,7 +99,6 @@ flowchart TD
 ---
 
 ### Frente 5 — Contact Flows e Transbordo para Agente N1 com Contexto
-- **Responsável:** `<INTEGRANTE_5>`
 - **Branch sugerida:** `feat/frente-5-flows-transbordo`
 - **O que faz:**
   1. Cria os fluxos `GM-Entrada-Principal`, `GM-Transbordo-N1` e `GM-Erro-Generico` no Amazon Connect.
@@ -116,7 +111,6 @@ flowchart TD
 ---
 
 ### Frente 6 — Landing Page Acessível (Vercel HTTPS) e Communications Widget
-- **Responsável:** `<INTEGRANTE_6>`
 - **Branch sugerida:** `feat/frente-6-landing-widget`
 - **O que faz:**
   1. Mantém e refina a página estática em `landing/` com foco em acessibilidade para idosos (fonte `>= 18px`, alto contraste, navegação por teclado, temas claro/escuro, nota de número de telefone/voz).
@@ -129,7 +123,6 @@ flowchart TD
 ---
 
 ### Frente 7 — Dashboard Operacional e Métricas no Amazon Connect
-- **Responsável:** `<INTEGRANTE_7>`
 - **Branch sugerida:** `feat/frente-7-dashboard`
 - **O que faz:**
   1. Configura os relatórios e dashboards nativos (Real-time e Historical Metrics) no Amazon Connect.
@@ -141,7 +134,6 @@ flowchart TD
 ---
 
 ### Frente 8 — Documentação Consolidada, Segurança (Zero-Leak) e QA de Evidências
-- **Responsável:** `<INTEGRANTE_8>`
 - **Branch sugerida:** `docs/frente-8-qa-evidencias`
 - **O que faz:**
   1. Atua como guardião de segurança do repositório: roda `scripts/verificar-segredos.sh` nos PRs e garante que nenhum export JSON ou print contenha dados sensíveis indesejados.

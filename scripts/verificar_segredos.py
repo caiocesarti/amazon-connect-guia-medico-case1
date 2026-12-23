@@ -16,7 +16,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 
 EXCLUDE_DIRS = {
     ".git", ".agent", "node_modules", "__pycache__",
-    ".pytest_cache", ".venv", "venv", ".system_generated"
+    ".pytest_cache", ".venv", "venv", ".system_generated", "scratch"
 }
 
 EXCLUDE_EXTS = {
@@ -32,6 +32,8 @@ RE_ACCESS_KEY = re.compile(r"(AKIA|ASIA)[0-9A-Z]{16}")
 RE_ARN_REAL = re.compile(r"arn:aws:[a-z0-9-]+:[a-z0-9-]*:[0-9]{12}:")
 RE_ACCOUNT_ID = re.compile(r"(?:^|[^0-9])([0-9]{12})(?:[^0-9]|$)")
 RE_CLOUDFRONT = re.compile(r"d[a-z0-9]{10,20}\.cloudfront\.net")
+RE_CONNECT_ALIAS = re.compile(r"https?://[a-z0-9][a-z0-9-]+\.my\.connect\.aws")
+RE_DID_US = re.compile(r"\+1[\s-]?\d{3}[\s-]?\d{3}[\s-]?\d{4}")
 RE_EMAIL = re.compile(r"\b[A-Za-z0-9._%+-]+@(?!exemplo\.com|example\.com|operadora-ficticia\.com\.br)[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 RE_SNIPPET_ID = re.compile(r"amazon_connect\(['\"]snippetId['\"],\s*['\"][A-Za-z0-9+/=]{40,}")
 RE_VERCEL_TOKEN = re.compile(r"\bvcp_[A-Za-z0-9]{20,}\b")
@@ -51,8 +53,8 @@ def verificar():
             pass  # Verificação se o git ignora é garantida pelo .gitignore
 
     for root, dirs, files in os.walk(ROOT_DIR):
-        # Filtra diretórios ignorados
-        dirs[:] = [d for d in dirs if d not in EXCLUDE_DIRS and not d.startswith(".")]
+        # Filtra diretórios ignorados (mantém .github/ auditado)
+        dirs[:] = [d for d in dirs if d not in EXCLUDE_DIRS and (not d.startswith(".") or d == ".github")]
 
         for file in files:
             if file in EXCLUDE_FILES or any(file.endswith(ext) for ext in EXCLUDE_EXTS):
@@ -96,6 +98,14 @@ def verificar():
                         # 7. Token da Vercel exposto
                         if RE_VERCEL_TOKEN.search(line):
                             erros.append(f"{rel_path}:{line_num} -> Token da Vercel (vcp_...) detectado.")
+
+                        # 8. URL real de instância Amazon Connect (ex.: https://<alias>.my.connect.aws)
+                        if RE_CONNECT_ALIAS.search(line):
+                            erros.append(f"{rel_path}:{line_num} -> Alias real do Amazon Connect detectado. Use https://<INSTANCE_ALIAS>.my.connect.aws.")
+
+                        # 9. Telefone DID real (+1 XXX-XXX-XXXX)
+                        if RE_DID_US.search(line):
+                            erros.append(f"{rel_path}:{line_num} -> Possível número DID real detectado. Use +1 (XXX) XXX-XXXX.")
             except Exception as e:
                 pass
 
